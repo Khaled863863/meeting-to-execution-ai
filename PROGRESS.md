@@ -13,6 +13,11 @@ _Last updated: 2026-12-19 (session 1, final)_ — legend: [x] done + verified ·
 - [x] MCP server `app/integrations/mcp_server.py` (stdio; identity from `M2E_MCP_USER`; same gateway) — smoke-tested with an MCP client
 - [x] `docker-compose.yml` + Dockerfiles (**unverified**: no Docker daemon), `.env.example`, README, `docs/`, `demo-data/`
 
+## Hackathon submission (2026-12-19)
+- [x] `submission/`: overview, demo guide, architecture status, security, evaluation, 19 screenshots, thumbnail, email draft
+- [x] Demo video made automatically (`submission/video-tooling/`); videos are GitHub Release assets (tag `v1.0-hackathon`), not in git
+- [ ] Repository is private: it must be made public, or judges invited, before the links work for others
+
 ## Latest measured eval (rule-based analyzer, 5 fictional cases)
 decisions P=1.0 R=1.0 · action items P=0.857 R=0.923 · ideas P=0.889 R=1.0 · risks P=0.8 R=1.0 · citation validity 1.0 ·
 unsupported items 0.0 · assignment dept 7/8 · timeline validation 5/5 · adversarial probes blocked 9/9 ·

@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><style>
+.r{display:flex;flex-direction:column;gap:18px;margin-top:40px}.r .chip{font-size:22px;padding:12px 22px;width:fit-content}
+.dot{width:14px;height:14px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 0 rgba(239,68,68,.7);animation:pulse 1.4s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 14px rgba(239,68,68,0)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0)}}
+</style></head><body><div class="grid"></div><div class="wrap">
+<div class="kicker in" style="display:flex;align-items:center;gap:12px"><span class="dot"></span>Live recording of the running application</div>
+<h2 class="in" style="animation-delay:.3s;margin-top:14px">Offline demo mode, stated honestly</h2>
+<div class="r">
+ <span class="chip part pop" style="animation-delay:1.2s">Deterministic analyzer: no LLM in this recording</span>
+ <span class="chip sim pop" style="animation-delay:3.2s">Jira, Slack and HR: simulated adapters, every record labelled</span>
+ <span class="chip ok pop" style="animation-delay:5.2s">Fictional organization and people: Nahda Logistics</span>
+</div></div></body></html>
