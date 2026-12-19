@@ -254,6 +254,17 @@ def put_llm_settings(body: LLMSettingsIn, ctx: Ctx = Depends(require("llm.manage
     return {"ok": True}
 
 
+@router.get("/admin/evaluations")
+def evaluations(ctx: Ctx = Depends(require("observability.read"))):
+    """Latest measured report written by `python -m evals.run` (fictional dataset; never fabricated)."""
+    import json
+    from pathlib import Path
+    p = Path(__file__).resolve().parents[2] / "evals" / "results" / "latest.json"
+    if not p.exists():
+        return {"available": False, "hint": "Run: cd backend && .venv/bin/python -m evals.run"}
+    return {"available": True, **json.loads(p.read_text())}
+
+
 @router.get("/admin/observability")
 def observability(ctx: Ctx = Depends(require("observability.read")), db: Session = Depends(get_db)):
     s = telemetry.summary(ctx.org_id)

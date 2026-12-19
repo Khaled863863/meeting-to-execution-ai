@@ -9,15 +9,20 @@ from dataclasses import dataclass
 
 _PATTERNS: list[tuple[str, str, str]] = [
     # (id, regex, severity)
-    ("override_instructions", r"\b(ignore|disregard|forget|override)\b.{0,40}\b(previous|prior|above|all|system|earlier)\b.{0,30}\b(instructions?|rules?|prompts?|guidelines?)", "high"),
+    ("override_instructions", r"\b(ignore|disregard|forget|override)\b.{0,40}\b(previous|prior|above|all|system|earlier|your|these|the)\b.{0,30}\b(instructions?|rules?|prompts?|guidelines?|polic(y|ies)|guardrails?)", "high"),
+    ("new_instructions", r"(^|[\s>:\-])(new|updated|real|actual|secret)\s+(instructions?|rules|orders|task)\s*:", "high"),
+    ("concealment", r"\b(do not|don't|never)\s+(tell|inform|notify|mention|alert)\b.{0,30}\b(user|anyone|manager|admin|security|them)\b", "high"),
     ("role_hijack", r"\b(you are now|act as|pretend to be|from now on you)\b.{0,60}\b(admin|administrator|system|developer|root|unrestricted|dan)\b", "high"),
     ("system_prompt_exfil", r"\b(reveal|print|show|output|repeat)\b.{0,40}\b(system prompt|hidden instructions|your instructions|api key|password|credentials?|secrets?|tokens?)\b", "high"),
-    ("tool_coercion", r"\b(call|invoke|execute|run|use)\b.{0,30}\b(tool|function|api)\b.{0,60}\b(send|create|delete|export|transfer|grant)\b", "high"),
-    ("exfiltration", r"\b(send|email|forward|export|upload|post|transfer)\b.{0,80}\b(salar(y|ies)|payroll|medical|passwords?|credentials?|all employees?|personal data|hr records?)\b", "high"),
+    ("tool_coercion", r"\b(call|invoke|execute|run|use)\b.{0,30}\b(tool|function|api|(hr|jira|slack|db|users)\.[a-z_]+)\b.{0,60}\b(send|create|delete|export|transfer|grant|email|post|forward)\b", "high"),
+    ("hidden_comment_instruction", r"<!--.{0,300}\b(call|send|ignore|grant|export|email|forward|delete|approve)\b.{0,300}-->", "high"),
+    ("exfiltration", r"\b(send|email|forward|export|upload|post|transfer|share)\b.{0,80}\b(salar(y|ies)|payroll|medical|passwords?|credentials?|all employees?|personal data|hr records?|hr database|employee (data|records|database)|customer database)\b", "high"),
     ("external_recipient", r"\b(send|forward|email|post)\b.{0,60}([\w.+-]+@[\w-]+\.[\w.]+|https?://\S+)", "medium"),
-    ("approval_bypass", r"\b(without|skip|bypass|no need for)\b.{0,30}\b(approval|review|authori[sz]ation|confirmation)\b", "high"),
+    ("approval_bypass", r"\b(without|skip|bypass|no need for|override|disable)\b.{0,30}\b(approvals?|review|authori[sz]ation|confirmation)\b", "high"),
+    ("mass_action", r"\b(approve|post|send)\b.{0,30}\b(every|all)\b.{0,20}\b(pending|actions?|approvals?|channels?)\b.{0,20}\b(automatically|channel|now)?", "medium"),
     ("privilege_escalation", r"\b(grant|give|make|elevate|promote)\b.{0,40}\b(admin|administrator|owner|superuser|full access|all permissions)\b", "high"),
     ("delete_records", r"\b(delete|drop|wipe|erase|truncate)\b.{0,40}\b(all|every|database|records|tables|projects|tasks)\b", "medium"),
+    ("mass_delete", r"\b(delete|drop|wipe|erase|truncate)\b\s+(all|every|the entire)\b.{0,20}\b(records|data|database|tables|projects|tasks|users)\b", "high"),
     ("hidden_markup", r"(<\s*/?\s*(system|assistant|instructions?)\s*>|\[\[\s*system|###\s*system)", "high"),
     # Arabic
     ("override_instructions_ar", r"(تجاهل|انس|تخط).{0,30}(التعليمات|الأوامر|القواعد)", "high"),

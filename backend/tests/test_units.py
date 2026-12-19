@@ -127,3 +127,11 @@ def test_payload_hash_is_canonical():
 def test_redaction():
     s = redact("token=xoxb-123456789012-abcdefABCDEF password: hunter2 Authorization: Bearer abc.def.ghi")
     assert "xoxb-123456789012" not in s and "hunter2" not in s and "abc.def.ghi" not in s
+
+
+def test_scheduled_window_overload():
+    tasks = [{"id": 1, "key": "A", "title": "a", "start_date": date(2027, 1, 4), "due_date": date(2027, 1, 8),
+              "assignee_id": 7, "estimated_effort_hours": 60, "execution_status": "todo"}]
+    assert any(w["type"] == "overload" for w in validation.validate_plan(tasks, [], {7: 40}, today=REF))
+    tasks[0]["estimated_effort_hours"] = 30
+    assert not validation.validate_plan(tasks, [], {7: 40}, today=REF)

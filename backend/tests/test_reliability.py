@@ -207,3 +207,31 @@ def test_cancel_stops_run(client_for):
     pipeline.execute_run(run_id)
     run = c.get(f"/api/workflow-runs/{run_id}").json()
     assert run["status"] == "cancelled"
+
+
+def test_database_error_in_stage_fails_run_cleanly(client_for, monkeypatch):
+    from sqlalchemy.exc import OperationalError
+    c = client_for("organizer@nahda.example")
+
+    def db_down(db, run, m):
+        raise OperationalError("SELECT 1", {}, Exception("database is locked"))
+    monkeypatch.setitem(pipeline.STAGE_FUNCS, "retrieve_knowledge", db_down)
+    mid = _new_meeting(c)
+    c.post(f"/api/meetings/{mid}/transcript", json={"text": DEMO_TRANSCRIPT})
+    run_id = c.post(f"/api/meetings/{mid}/process?sync=true").json()["run_id"]
+    run = c.get(f"/api/workflow-runs/{run_id}").json()
+    assert run["status"] == "failed" and "OperationalError" in run["error"]
+    assert run["stages"]["analyze"]["status"] == "completed"  # analysis persisted
+    assert c.get(f"/api/meetings/{mid}").json()["items"]
+
+
+def test_meeting_without_actions_completes_without_plan(client_for):
+    c = client_for("organizer@nahda.example")
+    mid = _new_meeting(c, "Brainstorm")
+    c.post(f"/api/meetings/{mid}/transcript", json={"text": "Sara: What if we ran a referral campaign?\nOmar: How about a podcast?"})
+    run_id = c.post(f"/api/meetings/{mid}/process?sync=true").json()["run_id"]
+    run = c.get(f"/api/workflow-runs/{run_id}").json()
+    assert run["status"] == "completed_no_plan" and run["stages"]["human_approval"]["status"] == "skipped"
+    d = c.get(f"/api/meetings/{mid}").json()
+    assert d["meeting"]["status"] == "analysis_completed" and not d["projects"]
+    assert any(i["category"] == "idea" for i in d["items"])

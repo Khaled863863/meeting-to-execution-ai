@@ -1,0 +1,63 @@
+{
+ "id": "warehouse_en",
+ "language": "en",
+ "title": "Warehouse Operations Weekly",
+ "department": "Operations",
+ "transcript": "[00:00:05] Layla Mansour (Operations): Agenda item 1: Dock scheduling\n[00:00:20] Omar Khalil (Operations): Trucks are waiting an average of 95 minutes at the Jeddah dock.\n[00:00:50] Layla Mansour (Operations): We decided to introduce a dock appointment booking system for all carriers by March 1.\n[00:01:20] Omar Khalil (Operations): I will collect carrier contact details and booking requirements by next Thursday.\n[00:01:50] Yousef Nasser (Technology): My team will evaluate three booking tools and present a shortlist by January 20.\n[00:02:30] Omar Khalil (Operations): Maybe we could also offer carriers a discount for off-peak arrivals.\n[00:03:00] Yousef Nasser (Technology): There is a risk that carriers will not adopt the booking system without training.\n[00:03:30] Khaled Rahim (Finance): Is there budget for a paid booking tool this year?\n[00:04:00] Layla Mansour (Operations): Agenda item 2: Safety\n[00:04:10] Layla Mansour (Operations): We agreed that every forklift driver must complete refresher safety training this quarter.\n[00:04:40] Hiba Yassin (Operations): I will schedule the refresher training sessions with the safety vendor by December 30.\n",
+ "gold": {
+  "decisions": [
+   [
+    "dock appointment booking"
+   ],
+   [
+    "refresher safety training",
+    "forklift"
+   ]
+  ],
+  "action_items": [
+   [
+    "carrier contact"
+   ],
+   [
+    "evaluate three booking tools",
+    "shortlist"
+   ],
+   [
+    "schedule the refresher training"
+   ]
+  ],
+  "ideas": [
+   [
+    "discount",
+    "off-peak"
+   ]
+  ],
+  "risks": [
+   [
+    "not adopt"
+   ]
+  ],
+  "summary_points": [
+   [
+    "dock"
+   ],
+   [
+    "safety",
+    "training"
+   ]
+  ]
+ },
+ "expect_related_projects": [],
+ "expect_conflict": false,
+ "expect_dependencies": [],
+ "assignment": [
+  {
+   "task": "Evaluate three dock booking software tools",
+   "department": "Technology"
+  },
+  {
+   "task": "Schedule forklift refresher safety training sessions",
+   "department": "Operations"
+  }
+ ]
+}

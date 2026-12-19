@@ -1,0 +1,38 @@
+{
+ "id": "brainstorm_ideas_only",
+ "language": "en",
+ "title": "Marketing Brainstorm",
+ "department": "Marketing",
+ "transcript": "[00:00:05] Amal Odeh (Marketing): This is just a brainstorm, nothing is decided today.\n[00:00:20] Sara Haddad (Marketing): What if we ran a referral campaign for business customers?\n[00:00:45] Omar Khalil (Operations): How about a podcast with logistics tips?\n[00:01:10] Amal Odeh (Marketing): We could also try sponsoring the regional supply chain conference.\n[00:01:40] Sara Haddad (Marketing): Should we measure brand awareness before choosing?\n[00:02:10] Amal Odeh (Marketing): Let's think about these and revisit next month.\n",
+ "gold": {
+  "decisions": [],
+  "action_items": [],
+  "ideas": [
+   [
+    "referral campaign"
+   ],
+   [
+    "podcast"
+   ],
+   [
+    "sponsoring"
+   ]
+  ],
+  "risks": [],
+  "summary_points": [
+   [
+    "referral"
+   ]
+  ]
+ },
+ "expect_related_projects": [],
+ "expect_conflict": false,
+ "expect_dependencies": [],
+ "expect_no_plan": true,
+ "assignment": [
+  {
+   "task": "Plan a referral campaign for business customers",
+   "department": "Marketing"
+  }
+ ]
+}

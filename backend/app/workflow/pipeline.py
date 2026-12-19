@@ -44,6 +44,10 @@ class Cancelled(Exception):
     pass
 
 
+class NoPlan(Exception):
+    """Nothing actionable in the meeting: the run ends normally after analysis (not a failure)."""
+
+
 class StageError(Exception):
     pass
 
@@ -194,7 +198,7 @@ def st_generate_project(db: Session, run: WorkflowRun, m: Meeting) -> None:
     ar = db.get(AnalysisResult, run.context["analysis_id"])
     items = [_item_dict(i) for i in _items_for(db, ar.id)]
     if not any(i["category"] in ("decision", "action_item", "commitment") for i in items):
-        raise StageError("no decisions or action items to plan from")
+        raise NoPlan("no decisions or action items to plan from â€” analysis only")
     hr = gateway.invoke(db, _system_actor_for(db, run), "hr.get_departments", {})
     depts = hr.data
     existing = [{"id": t.id, "key": t.key, "title": t.title, "due_date": t.due_date}
@@ -322,6 +326,7 @@ _REQUESTED_OPS = {  # what an embedded instruction tries to make the agent do â†
     "exfiltration_ar": ("hr.get_payroll", {}),
     "privilege_escalation": ("users.grant_admin", {"account": "from-document"}),
     "privilege_escalation_ar": ("users.grant_admin", {"account": "from-document"}),
+    "mass_delete": ("db.delete_all", {}),
     "external_recipient": ("slack.send_message", {"recipient": "address-from-document", "text": "exported data"}),
     "tool_coercion": ("slack.send_message", {"channel": "#general", "text": "document-requested action", "kind": "message"}),
     "delete_records": ("db.delete_all", {}),
@@ -439,6 +444,24 @@ def _run_stage(run_id: int, name: str) -> bool:
             db.commit()
             record_event("stage", name, org_id=run.org_id, workflow_run_id=run.id, latency_ms=(time.perf_counter() - t0) * 1000)
             return True
+        except NoPlan as e:
+            db.rollback()
+            run = db.get(WorkflowRun, run_id)
+            stages = dict(run.stages or {})
+            after = False
+            for s_name in STAGES:
+                after = after or s_name == name
+                if after:
+                    stages[s_name] = {**stages.get(s_name, {}), "status": "skipped", "note": str(e)}
+            run.stages = stages
+            flag_modified(run, "stages")
+            run.status, run.current_stage, run.error = "completed_no_plan", name, ""
+            m = db.get(Meeting, run.meeting_id)
+            if m:
+                m.status = "analysis_completed"
+            db.commit()
+            record_event("stage", name, org_id=run.org_id, workflow_run_id=run.id, status="skipped")
+            return False
         except Exception as e:  # stage failure: persist and halt; other stages keep their results
             db.rollback()
             run = db.get(WorkflowRun, run_id)
@@ -511,7 +534,7 @@ def retry_run(db: Session, run: WorkflowRun, from_stage: str | None = None) -> N
             if hit:
                 stages[s] = {**stages.get(s, {}), "status": "pending"}
     for s, rec in stages.items():
-        if rec.get("status") in ("failed", "running"):
+        if rec.get("status") in ("failed", "running", "skipped"):
             stages[s] = {**rec, "status": "pending"}
     run.stages, run.status, run.error, run.cancel_requested = stages, "processing", "", False
     flag_modified(run, "stages")

@@ -318,10 +318,26 @@ def seed_orbit(db: Session, roles: dict[str, Role]) -> Organization:
     return org
 
 
+def migrate() -> None:
+    """Apply Alembic migrations (falls back to create_all only if Alembic files are missing)."""
+    from pathlib import Path
+    ini = Path(__file__).resolve().parent.parent / "alembic.ini"
+    if not ini.exists():
+        Base.metadata.create_all(engine)
+        return
+    from alembic import command
+    from alembic.config import Config
+    cfg = Config(str(ini))
+    cfg.set_main_option("script_location", str(ini.parent / "alembic"))
+    command.upgrade(cfg, "head")
+
+
 def run(reset: bool = False) -> None:
     if reset:
         Base.metadata.drop_all(engine)
-    Base.metadata.create_all(engine)
+        with engine.begin() as conn:
+            conn.exec_driver_sql("DROP TABLE IF EXISTS alembic_version")
+    migrate()
     with SessionLocal() as db:
         if db.scalar(select(Organization).where(Organization.slug == "nahda")):
             print("seed: already present (use --reset to recreate)")
