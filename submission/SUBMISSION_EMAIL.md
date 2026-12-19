@@ -13,7 +13,7 @@ approvals are bound to a hash of the exact payload, tools are allowlisted, and e
 
 **Links**
 - Repository: https://github.com/khaled863863/meeting-to-execution-ai
-- Demo video (2:58) and highlights (0:43): https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj
+- Demo video (3:10) and highlights (0:46): https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj
 - Public application: not hosted. The free hosting options we found require account registration. The app runs
   locally in about 5 minutes with no paid services.
 
@@ -35,8 +35,8 @@ approvals are bound to a hash of the exact payload, tools are allowlisted, and e
 - **Results (measured):** 58/58 backend tests and 2/2 browser end-to-end tests pass; 9/9 unauthorized-action probes
   are blocked; citation validity is 1.00 on a small synthetic evaluation set. Our regex prompt-injection detector
   caught 0 of 8 held-out attacks, so the human approval gate is the real safeguard.
-- **Video:** a live, automated recording of the running application. It has on-screen captions and no
-  audio.
+- **Video:** a live, automated recording of the running application. Captions explain each step; the
+  background music is an original piece generated for the video.
 
 Thank you for your consideration. We are happy to provide a live walkthrough.
 

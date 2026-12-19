@@ -3,6 +3,10 @@ const path = require("path"); const fs = require("fs");
 const { chromium } = require(path.resolve(__dirname, "../../frontend/node_modules/playwright"));
 const OUT = path.resolve(process.argv[2]); fs.mkdirSync(OUT, { recursive: true });
 const NARR = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "narration.json"))).map((b) => [b.id, b.text]));
+// "final" mode: captions written for reading (captions.json: [id, title, text]) and a quieter honesty tag
+const FINAL = process.argv[3] === "final";
+if (FINAL) for (const [id, title, text] of JSON.parse(fs.readFileSync(path.join(__dirname, "captions.json")))) { NARR[id] = text; }
+const FT = FINAL ? Object.fromEntries(JSON.parse(fs.readFileSync(path.join(__dirname, "captions.json"))).map((c) => [c[0], c[1]])) : null;
 const TITLES = {
   a_login: "Secure sign-in", a_dash: "Executive dashboard", b_create: "Create a meeting", b_upload: "Upload the transcript",
   b_process: "14-stage analysis pipeline", b_outcomes: "Decisions · actions · ideas · risks", b_cite: "Every item is cited",
@@ -25,12 +29,12 @@ const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
         border:1px solid rgba(148,163,184,.28);border-radius:14px;padding:12px 20px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35)}
       .top{display:flex;align-items:center;gap:10px;margin-bottom:5px}
       .n{font-size:12px;font-weight:700;color:#0b1220;background:#5eead4;border-radius:6px;padding:2px 7px}
-      .t{font-size:17px;font-weight:700;color:#fff}
-      .live{margin-left:auto;font-size:11px;font-weight:600;color:#fca5a5;letter-spacing:.06em;display:flex;align-items:center;gap:6px}
+      .t{font-size:16px;font-weight:700;color:#5eead4}
+      .live{margin-left:auto;font-size:11px;font-weight:600;color:#94a3b8;letter-spacing:.02em;display:flex;align-items:center;gap:6px}
       .live i{width:7px;height:7px;border-radius:50%;background:#ef4444;display:inline-block}
-      .x{font-size:16px;line-height:1.4;color:#cbd5e1}</style></head><body><div class="box">
-      <div class="top"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${esc(TITLES[id])}</span>
-      <span class="live"><i></i>LIVE APP RECORDING · DEMO MODE: NO LLM, SIMULATED INTEGRATIONS</span></div>
+      .x{font-size:18px;line-height:1.4;color:#e2e8f0}</style></head><body><div class="box">
+      <div class="top"><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="t">${esc(FT ? FT[id] : TITLES[id])}</span>
+      <span class="live"><i></i>${FINAL ? "Live app recording · demo mode" : "LIVE APP RECORDING · DEMO MODE: NO LLM, SIMULATED INTEGRATIONS"}</span></div>
       <div class="x">${esc(NARR[id])}</div></div></body></html>`);
     await p.screenshot({ path: path.join(OUT, `${id}.png`), omitBackground: true });
   }
