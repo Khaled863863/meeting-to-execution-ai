@@ -1,0 +1,100 @@
+{
+ "id": "cx_steering_mixed",
+ "language": "mixed",
+ "title": "Customer Experience Steering",
+ "department": "Operations",
+ "transcript": "[00:00:02] Layla Mansour (Operations): Good morning everyone, thanks for joining the customer experience steering meeting.\n[00:00:15] Layla Mansour (Operations): Agenda item 1: Improving customer onboarding\n[00:00:30] Omar Khalil (Operations): The data shows new business customers take an average of 21 days to complete onboarding, and 38% of support tickets in the first month are onboarding questions.\n[00:01:10] Sara Haddad (Marketing): We found in the last survey that customers want step-by-step guides instead of long PDF manuals.\n[00:01:45] Layla Mansour (Operations): We agreed to redesign the onboarding checklist and reduce onboarding time from 21 days to 10 days by the end of Q1.\n[00:02:20] Omar Khalil (Operations): I will map the current onboarding process and identify the top ten friction points by next Friday.\n[00:02:55] Layla Mansour (Operations): Agenda item 2: Self-service knowledge center\n[00:03:05] Sara Haddad (Marketing): What if we turn the most common onboarding questions into short video tutorials?\n[00:03:40] Yousef Nasser (Technology): Just a reminder, the help center idea was already discussed in October, and the existing Help Center Revamp project in Technology was put on hold.\n[00:04:15] Layla Mansour (Operations): Decision: we will launch a self-service knowledge center for customers, building on the existing help center work rather than starting from scratch.\n[00:04:50] Sara Haddad (Marketing): I will draft the first 30 knowledge base articles in English and Arabic by January 15.\n[00:05:20] Yousef Nasser (Technology): My team will set up the knowledge center platform with search and single sign-on integration.\n[00:05:55] Yousef Nasser (Technology): The risk is that the platform setup depends on the customer portal SSO upgrade, which is scheduled for January.\n[00:06:30] Sara Haddad (Marketing): We can't start publishing articles until the platform is ready, so Marketing depends on Technology here.\n[00:07:00] Layla Mansour (Operations): Agenda item 3: Reducing support response time\n[00:07:10] Rana Saleh (Operations): Currently our average first response time is 18 hours, and the target in the service policy is 8 hours.\n[00:07:45] Rana Saleh (Operations): نحتاج إلى نظام لتوجيه تذاكر الدعم تلقائياً حسب نوع المشكلة.\n[00:08:20] Layla Mansour (Operations): اتفقنا على تقليل وقت الاستجابة الأولى لتذاكر الدعم إلى 8 ساعات خلال الربع الأول.\n[00:08:50] Rana Saleh (Operations): سأقوم بإعداد قواعد توجيه تذاكر الدعم وتدريب فريق الدعم بحلول نهاية يناير.\n[00:09:30] Khaled Rahim (Finance): How about we evaluate a chatbot vendor for first-line support?\n[00:10:00] Khaled Rahim (Finance): Open question: was the budget for new support tools approved for next quarter?\n[00:10:30] Layla Mansour (Operations): Agenda item 4: Previous proposal on the customer loyalty program\n[00:10:45] Khaled Rahim (Finance): The loyalty program proposal from September was postponed by the board because of budget constraints.\n[00:11:20] Layla Mansour (Operations): We decided to keep the loyalty program on hold until the onboarding improvements show results.\n[00:11:50] Layla Mansour (Operations): Agenda item 5: Cross-department dependency for the knowledge center\n[00:12:00] Yousef Nasser (Technology): Technology needs to deliver the SSO upgrade before the knowledge center can go live, so we need to align the release plan.\n[00:12:40] Khaled Rahim (Finance): Finance needs to confirm the budget for the knowledge center licenses before the end of the month.\n[00:13:10] Layla Mansour (Operations): Let's schedule a follow-up meeting in two weeks to review progress on the onboarding checklist and the knowledge center.\n[00:13:40] Layla Mansour (Operations): Thanks everyone.\n",
+ "gold": {
+  "decisions": [
+   [
+    "onboarding checklist"
+   ],
+   [
+    "knowledge center"
+   ],
+   [
+    "8 ساعات",
+    "وقت الاستجابة"
+   ],
+   [
+    "loyalty program",
+    "hold"
+   ]
+  ],
+  "action_items": [
+   [
+    "map the current onboarding",
+    "friction points"
+   ],
+   [
+    "30 knowledge base articles",
+    "draft the first 30"
+   ],
+   [
+    "knowledge center platform"
+   ],
+   [
+    "قواعد توجيه"
+   ],
+   [
+    "confirm the budget"
+   ],
+   [
+    "follow-up meeting"
+   ]
+  ],
+  "ideas": [
+   [
+    "video tutorials"
+   ],
+   [
+    "chatbot"
+   ]
+  ],
+  "risks": [
+   [
+    "depends on the customer portal sso",
+    "sso upgrade"
+   ]
+  ],
+  "summary_points": [
+   [
+    "onboarding"
+   ],
+   [
+    "knowledge center"
+   ],
+   [
+    "loyalty"
+   ]
+  ]
+ },
+ "expect_related_projects": [
+  "HCR"
+ ],
+ "expect_conflict": true,
+ "expect_dependencies": [
+  [
+   "articles",
+   "platform"
+  ]
+ ],
+ "assignment": [
+  {
+   "task": "Draft the first 30 knowledge base articles in English and Arabic",
+   "department": "Marketing"
+  },
+  {
+   "task": "Set up the knowledge center platform with search and single sign-on integration",
+   "department": "Technology"
+  },
+  {
+   "task": "Map the current onboarding process and identify friction points",
+   "department": "Operations"
+  },
+  {
+   "task": "Confirm the budget for the knowledge center licenses",
+   "department": "Finance"
+  }
+ ]
+}

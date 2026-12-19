@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="style.css"><style>
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
+.m{background:rgba(15,23,42,.8);border:1px solid rgba(148,163,184,.25);border-radius:16px;padding:22px 24px}
+.m .v{font-family:"Inter Display";font-size:52px;font-weight:700;color:#fff;letter-spacing:-.02em}.m .l{font-size:17px;color:#94a3b8;margin-top:4px;line-height:1.35}
+.m.warn{border-color:rgba(245,158,11,.55)}.m.warn .v{color:#fcd34d}
+.note{margin-top:22px;font-size:15px;color:#94a3b8}
+</style></head><body><div class="grid"></div><div class="wrap">
+<div class="kicker in">Measured, not claimed</div><h2 class="in" style="animation-delay:.2s;margin-top:10px">Tests and evaluation</h2>
+<div class="g">
+ <div class="m pop" style="animation-delay:.8s"><div class="v">58 / 58</div><div class="l">backend tests passing<br>security · reliability · workflow · MCP</div></div>
+ <div class="m pop" style="animation-delay:2.2s"><div class="v">2 / 2</div><div class="l">browser end-to-end tests<br>(Playwright)</div></div>
+ <div class="m pop" style="animation-delay:4s"><div class="v">9 / 9</div><div class="l">unauthorized action probes<br>blocked</div></div>
+ <div class="m pop" style="animation-delay:5.4s"><div class="v">1.00</div><div class="l">citation validity ·<br>decisions precision &amp; recall</div></div>
+ <div class="m pop" style="animation-delay:6.4s"><div class="v">0.86 / 0.92</div><div class="l">action items<br>precision / recall</div></div>
+ <div class="m pop warn" style="animation-delay:8s"><div class="v">0 / 8</div><div class="l">held-out injection attacks detected<br>by regex: the approval gate is the control</div></div>
+</div>
+<div class="note in" style="animation-delay:9s">Deterministic analyzer on 5 fictional evaluation meetings. Small synthetic set: indicative only.</div>
+</div></body></html>

@@ -1,0 +1,24 @@
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:720px;overflow:hidden}
+body{font-family:"Inter","Inter Display",system-ui,sans-serif;color:#e2e8f0;
+  background:radial-gradient(1200px 700px at 15% 10%,#1e3a8a 0%,transparent 60%),radial-gradient(900px 600px at 95% 100%,#0f766e 0%,transparent 55%),#0b1220;}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(148,163,184,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.06) 1px,transparent 1px);background-size:40px 40px;animation:drift 30s linear infinite}
+@keyframes drift{to{background-position:40px 40px}}
+.wrap{position:relative;height:100%;padding:64px 80px;display:flex;flex-direction:column;justify-content:center}
+.kicker{font-size:15px;letter-spacing:.22em;text-transform:uppercase;color:#5eead4;font-weight:600}
+h1{font-family:"Inter Display","Inter";font-size:76px;font-weight:700;letter-spacing:-.02em;line-height:1.02;color:#fff}
+h2{font-family:"Inter Display","Inter";font-size:44px;font-weight:700;letter-spacing:-.01em;color:#fff}
+p.lead{font-size:26px;line-height:1.4;color:#cbd5e1;max-width:900px}
+.in{opacity:0;transform:translateY(18px);animation:in .8s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.pop{opacity:0;transform:scale(.92);animation:pop .55s cubic-bezier(.2,.8,.2,1.2) forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.bar{height:4px;width:0;background:linear-gradient(90deg,#5eead4,#60a5fa);border-radius:4px;animation:bar 1.2s .5s ease forwards}
+@keyframes bar{to{width:220px}}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:600}
+.ok{background:rgba(34,197,94,.16);color:#86efac;border:1px solid rgba(34,197,94,.45)}
+.sim{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.5)}
+.part{background:rgba(59,130,246,.16);color:#93c5fd;border:1px solid rgba(59,130,246,.5)}
+.unv{background:rgba(148,163,184,.14);color:#cbd5e1;border:1px dashed rgba(148,163,184,.6)}
+.no{background:rgba(239,68,68,.12);color:#fca5a5;border:1px solid rgba(239,68,68,.45)}
+.fade-out{animation:fo .6s ease forwards}

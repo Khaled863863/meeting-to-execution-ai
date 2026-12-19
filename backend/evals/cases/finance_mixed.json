@@ -1,0 +1,50 @@
+{
+ "id": "finance_mixed",
+ "language": "mixed",
+ "title": "Budget Review Q1",
+ "department": "Finance",
+ "transcript": "[00:00:05] Khaled Rahim (Finance): Agenda item 1: Q1 budget\n[00:00:20] Khaled Rahim (Finance): Fuel costs increased 12% compared to last quarter.\n[00:00:50] Hassan Farouk (Executive): We decided to freeze non-essential travel spending until April.\n[00:01:20] Khaled Rahim (Finance): سأقوم بتحديث توقعات الميزانية وإرسالها إلى الإدارة بحلول 15 يناير.\n[00:01:50] Layla Mansour (Operations): ماذا لو تفاوضنا مع موردي الوقود على عقد سنوي؟\n[00:02:20] Hassan Farouk (Executive): قررنا تأجيل شراء الشاحنات الجديدة إلى الربع الثاني.\n[00:02:50] Yousef Nasser (Technology): The risk is that delaying new trucks increases maintenance costs.\n[00:03:20] Layla Mansour (Operations): I will prepare a fleet maintenance cost report by the end of the month.\n",
+ "gold": {
+  "decisions": [
+   [
+    "freeze non-essential travel"
+   ],
+   [
+    "تأجيل شراء الشاحنات"
+   ]
+  ],
+  "action_items": [
+   [
+    "توقعات الميزانية"
+   ],
+   [
+    "fleet maintenance cost report"
+   ]
+  ],
+  "ideas": [
+   [
+    "عقد سنوي"
+   ]
+  ],
+  "risks": [
+   [
+    "maintenance costs"
+   ]
+  ],
+  "summary_points": [
+   [
+    "budget",
+    "travel"
+   ]
+  ]
+ },
+ "expect_related_projects": [],
+ "expect_conflict": false,
+ "expect_dependencies": [],
+ "assignment": [
+  {
+   "task": "Update the budget forecast and send it to management",
+   "department": "Finance"
+  }
+ ]
+}

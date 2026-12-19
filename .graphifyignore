@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+.next/
+graphify-out/
+backend/data/
+backend/storage/
+*.db
+.env
+PROJECT_SPEC.md
