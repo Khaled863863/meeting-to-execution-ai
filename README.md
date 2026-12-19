@@ -5,7 +5,7 @@ English and Arabic (RTL). Runs free and offline. Hackathon prototype with fictio
 
 [![Demo video](submission/thumbnail.png)](https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj)
 
-▶ **Demo video (2:58) and highlights (0:43):** [watch here](https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj): a live recording of the running app in demo mode.
+▶ **Demo video `demo-final.mp4` (3:10) and highlights (0:46), captioned, with background music:** [watch here](https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj): a live recording of the running app in demo mode.
 Submission materials: [`submission/`](submission/).
 
 > **Current demo mode, stated plainly:** analysis uses the **deterministic analyzer, with no LLM**. Ollama support is

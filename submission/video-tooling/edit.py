@@ -10,6 +10,11 @@ CLIPS = OUT / "clips"
 CLIPS.mkdir(parents=True, exist_ok=True)
 W, H, FPS, XF = 1920, 1080, 30, 0.5
 marks = json.loads((REC / "marks.json").read_text())
+# CAPTIONS_ONLY=1: no narration. Each step is held (last frame frozen) until its caption has had time to be read.
+import os
+CAPTIONS_ONLY = os.environ.get("CAPTIONS_ONLY") == "1"
+READ = {c[0]: 1.0 + len(c[2]) / 17 for c in json.loads((Path(__file__).with_name("captions.json")).read_text())}
+PREFIX = os.environ.get("PREFIX", "demo")
 
 
 def run(args):
@@ -43,8 +48,10 @@ def make_clip(m) -> Path:
     src = REC / "raw" / f"{m['scene']}.mp4"
     vo = VO / f"{m['id']}.wav"
     delay = 400 if m.get("card") else 150
-    vf = zoom_filter(m, d) + f",fps={FPS},format=yuv420p"
+    hold = max(0.0, READ.get(m["id"], 0) - d) if CAPTIONS_ONLY else 0.0
+    vf = zoom_filter(m, d) + (f",tpad=stop_mode=clone:stop_duration={hold:.3f}" if hold else "") + f",fps={FPS},format=yuv420p"
     inputs = ["-ss", f"{m['start']:.3f}", "-t", f"{d:.3f}", "-i", str(src), "-i", str(vo)]
+    d += hold
     cap = CAP / f"{m['id']}.png"
     if not m.get("card") and cap.exists():
         inputs += ["-loop", "1", "-t", f"{d:.3f}", "-i", str(cap)]
@@ -52,6 +59,9 @@ def make_clip(m) -> Path:
               f"[v0][c]overlay=0:0:shortest=1[v];")
     else:
         fc = f"[0:v]{vf}[v];"
+    if CAPTIONS_ONLY:  # silent audio track keeps the crossfade graph uniform; music is added afterwards
+        i = inputs.index(str(vo))
+        inputs[i - 1:i + 1] = ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"]
     fc += f"[1:a]aresample=48000,aformat=channel_layouts=stereo,adelay={delay}|{delay},apad,atrim=0:{d:.3f}[a]"
     run([*inputs, "-filter_complex", fc, "-map", "[v]", "-map", "[a]", "-t", f"{d:.3f}",
          "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-r", str(FPS), "-c:a", "aac", "-b:a", "160k", str(out)])
@@ -95,10 +105,10 @@ scene_files = []
 for sc in order:
     beats = [clip_of[(m["scene"], m["id"])] for m in marks if m["scene"] == sc]
     scene_files.append(beats[0] if len(beats) == 1 else concat_copy(beats, CLIPS / f"scene_{sc}.mp4"))
-total = xfade_chain(scene_files, OUT / "demo.mp4")
-print("demo.mp4", round(total, 1), "s")
+total = xfade_chain(scene_files, OUT / f"{PREFIX}.mp4")
+print(f"{PREFIX}.mp4", round(total, 1), "s")
 
 short = [("c_title", "title"), ("s_meeting", "b_process"), ("s_meeting", "b_outcomes"), ("s_approve", "c_approvals"),
          ("s_approve", "c_jira"), ("s_employee", "d_inject"), ("c_closing", "closing")]
-total_s = xfade_chain([clip_of[k] for k in short], OUT / "demo-short.mp4")
-print("demo-short.mp4", round(total_s, 1), "s")
+total_s = xfade_chain([clip_of[k] for k in short], OUT / f"{PREFIX}-short.mp4")
+print(f"{PREFIX}-short.mp4", round(total_s, 1), "s")

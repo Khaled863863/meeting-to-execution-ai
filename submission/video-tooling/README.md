@@ -15,3 +15,13 @@ python tts.py <piper> <voice.onnx> <vo_dir> 2
 LOG=/dev/null ./reset-app.sh && node record.cjs <rec_dir> <vo_dir>/durations.json   # frontend on :3000
 node captions.cjs <cap_dir> && python edit.py <rec_dir> <cap_dir> <vo_dir> <out_dir>
 ```
+
+## Final cut (`demo-final.mp4`)
+The synthetic voice-over was dropped. The final cut is caption-driven:
+```bash
+node captions.cjs <cap_dir> final                      # reader-friendly captions from captions.json
+CAPTIONS_ONLY=1 PREFIX=demo-final python edit.py <rec_dir> <cap_dir> <vo_dir> <out_dir>   # holds each step until its caption can be read
+python music.py music.wav 189.6                        # original music, synthesized with numpy (no samples, no licensing)
+ffmpeg -i demo-final.mp4 -i music.wav -map 0:v -map 1:a -c:v copy -c:a aac -af loudnorm=I=-23 demo-final-music.mp4
+```
+The narration audio (`tts.py`) is used only to pace each recorded step.
