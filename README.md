@@ -3,10 +3,9 @@
 **An AI agent that turns meeting discussions into approved, assigned and tracked work, with humans in control.**
 English and Arabic (RTL). Runs free and offline. Hackathon prototype with fictional data only (*Nahda Logistics*).
 
-[![Demo video](submission/thumbnail.png)](https://github.com/khaled863863/meeting-to-execution-ai/releases/tag/v1.0-hackathon)
+[![Demo video](submission/thumbnail.png)](https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj)
 
-▶ **Demo video (2:58) and highlights (0:43):** [GitHub Release *Hackathon Demonstration v1.0*](https://github.com/khaled863863/meeting-to-execution-ai/releases/tag/v1.0-hackathon)
-(`demo.mp4`, `demo-short.mp4`): a live recording of the running app in demo mode.
+▶ **Demo video (2:58) and highlights (0:43):** [watch here](https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj): a live recording of the running app in demo mode.
 Submission materials: [`submission/`](submission/).
 
 > **Current demo mode, stated plainly:** analysis uses the **deterministic analyzer, with no LLM**. Ollama support is

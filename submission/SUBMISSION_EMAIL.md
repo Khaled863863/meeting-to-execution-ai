@@ -13,9 +13,7 @@ approvals are bound to a hash of the exact payload, tools are allowlisted, and e
 
 **Links**
 - Repository: https://github.com/khaled863863/meeting-to-execution-ai
-- Demo video (2:58): https://github.com/khaled863863/meeting-to-execution-ai/releases/download/v1.0-hackathon/demo.mp4
-- Highlights (0:43): https://github.com/khaled863863/meeting-to-execution-ai/releases/download/v1.0-hackathon/demo-short.mp4
-- Release (videos and source archive): https://github.com/khaled863863/meeting-to-execution-ai/releases/tag/v1.0-hackathon
+- Demo video (2:58) and highlights (0:43): https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj
 - Public application: not hosted. The free hosting options we found require account registration. The app runs
   locally in about 5 minutes with no paid services.
 

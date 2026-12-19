@@ -15,8 +15,8 @@ _Last updated: 2026-12-19 (session 1, final)_ — legend: [x] done + verified ·
 
 ## Hackathon submission (2026-12-19)
 - [x] `submission/`: overview, demo guide, architecture status, security, evaluation, 19 screenshots, thumbnail, email draft
-- [x] Demo video made automatically (`submission/video-tooling/`); videos are GitHub Release assets (tag `v1.0-hackathon`), not in git
-- [ ] Repository is private: it must be made public, or judges invited, before the links work for others
+- [x] Demo video made automatically (`submission/video-tooling/`); videos hosted on a private Claude artifact page (GitHub releases were refused for this session type), not in git
+- [ ] Repository is private and the artifact page is owner-only: both must be shared before judges can open them
 
 ## Latest measured eval (rule-based analyzer, 5 fictional cases)
 decisions P=1.0 R=1.0 · action items P=0.857 R=0.923 · ideas P=0.889 R=1.0 · risks P=0.8 R=1.0 · citation validity 1.0 ·

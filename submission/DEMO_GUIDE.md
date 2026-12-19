@@ -1,9 +1,8 @@
 # Demo guide
 
 ## Watch
-- **Full demo (2:58):** `demo.mp4` in the GitHub Release *Hackathon Demonstration v1.0*. This is a live recording of
-  the running application in demo mode, with an English voice-over (Piper TTS, LibriTTS voice, CC BY 4.0) and captions.
-- **Highlights (0:43):** `demo-short.mp4` in the same release.
+- **Full demo (2:58) and highlights (0:43):** https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj. This is a live recording of the running application in demo mode,
+  with an English voice-over (Piper TTS, LibriTTS voice, CC BY 4.0) and captions.
 
 ## Run it yourself (about 5 minutes, free, offline)
 **Windows**: needs Python 3.11–3.13 and Node.js 20+:
