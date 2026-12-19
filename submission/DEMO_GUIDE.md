@@ -2,7 +2,7 @@
 
 ## Watch
 - **Full demo (2:58) and highlights (0:43):** https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj. This is a live recording of the running application in demo mode,
-  with an English voice-over (Piper TTS, LibriTTS voice, CC BY 4.0) and captions.
+  with on-screen captions (no audio).
 
 ## Run it yourself (about 5 minutes, free, offline)
 **Windows**: needs Python 3.11–3.13 and Node.js 20+:

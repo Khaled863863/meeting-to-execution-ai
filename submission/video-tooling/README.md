@@ -15,3 +15,6 @@ python tts.py <piper> <voice.onnx> <vo_dir> 2
 LOG=/dev/null ./reset-app.sh && node record.cjs <rec_dir> <vo_dir>/durations.json   # frontend on :3000
 node captions.cjs <cap_dir> && python edit.py <rec_dir> <cap_dir> <vo_dir> <out_dir>
 ```
+
+The published videos have no audio: the narration track was removed afterwards with
+`ffmpeg -i demo.mp4 -map 0:v -c copy -an out.mp4`. The narration timing still paces each step, and the captions carry its text.

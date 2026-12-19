@@ -35,8 +35,8 @@ approvals are bound to a hash of the exact payload, tools are allowlisted, and e
 - **Results (measured):** 58/58 backend tests and 2/2 browser end-to-end tests pass; 9/9 unauthorized-action probes
   are blocked; citation validity is 1.00 on a small synthetic evaluation set. Our regex prompt-injection detector
   caught 0 of 8 held-out attacks, so the human approval gate is the real safeguard.
-- **Video:** a live, automated recording of the running application. The voice-over is synthetic (Piper TTS,
-  LibriTTS voice, CC BY 4.0).
+- **Video:** a live, automated recording of the running application. It has on-screen captions and no
+  audio.
 
 Thank you for your consideration. We are happy to provide a live walkthrough.
 
