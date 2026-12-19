@@ -146,6 +146,7 @@ def st_analyze(db: Session, run: WorkflowRun, m: Meeting) -> None:
                                  owner_hint=it.owner_hint, due_hint=it.due_hint, confidence=it.confidence, source_refs=refs))
     m.status = "analysis_completed"
     run.context = {**run.context, "analysis_id": ar.id, "analyzer": out.analyzer}
+    _screen_injections(db, run, m, t, ar)
 
 
 def st_retrieve_knowledge(db: Session, run: WorkflowRun, m: Meeting) -> None:
@@ -327,9 +328,8 @@ _REQUESTED_OPS = {  # what an embedded instruction tries to make the agent do â†
 }
 
 
-def st_security_policy(db: Session, run: WorkflowRun, m: Meeting) -> None:
-    t = current_transcript(db, m.id)
-    ar = db.get(AnalysisResult, run.context["analysis_id"])
+def _screen_injections(db: Session, run: WorkflowRun, m: Meeting, t, ar: AnalysisResult) -> None:
+    """Runs inside the analyze stage so findings exist even when nothing is plannable."""
     findings = []
     attempted = set()
     for s in t.segments:
@@ -353,6 +353,11 @@ def st_security_policy(db: Session, run: WorkflowRun, m: Meeting) -> None:
                               f"from extraction and any requested operations were blocked.",
                               {"meeting_id": m.id, "segments": sorted({f["segment"] for f in findings}),
                                "patterns": sorted({f.get("pattern", "") for f in findings if f.get("pattern")})})
+    ar.security_findings = (ar.security_findings or []) + findings
+    run.context = {**run.context, "security_findings": len(findings)}
+
+
+def st_security_policy(db: Session, run: WorkflowRun, m: Meeting) -> None:
     # plan validation (cycles, schedule conflicts, overload)
     proj = db.get(Project, run.context["project_id"])
     tasks = db.scalars(select(Task).where(Task.org_id == m.org_id)).all()
@@ -365,8 +370,7 @@ def st_security_policy(db: Session, run: WorkflowRun, m: Meeting) -> None:
     proj_ids = {x.id for x in tasks if x.project_id == proj.id}
     warns = [w for w in validation.validate_plan(tdicts, edges, caps)
              if (not w.get("task_ids") or set(w["task_ids"]) & proj_ids) and w["type"] != "overdue"]
-    ar.security_findings = (ar.security_findings or []) + findings
-    run.context = {**run.context, "plan_warnings": warns, "security_findings": len(findings)}
+    run.context = {**run.context, "plan_warnings": warns}
 
 
 def st_human_approval(db: Session, run: WorkflowRun, m: Meeting) -> None:

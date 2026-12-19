@@ -8,6 +8,8 @@ _SENSITIVE_KEYS = re.compile(r"(password|secret|token|api[_-]?key|authorization|
 _PATTERNS = [
     (re.compile(r"xox[abpr]-[A-Za-z0-9-]{8,}"), "[REDACTED_SLACK_TOKEN]"),
     (re.compile(r"(?i)bearer\s+[A-Za-z0-9._~+/=-]{8,}"), "Bearer [REDACTED]"),
+    (re.compile(r"(?i)\b(password|passwd|secret|api[_-]?key|access[_-]?token|token)\s*[:=]\s*(?!\[REDACTED)[^\s,;]+"),
+     r"\1=[REDACTED]"),
     (re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+"), "[EMAIL]"),
     (re.compile(r"\b(?:\d[ -]*?){13,19}\b"), "[NUMBER]"),
 ]
