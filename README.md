@@ -6,6 +6,14 @@ approves — Jira issues, Slack notifications and follow-ups. Bilingual (English
 
 Hackathon prototype. All seed data is fictional (*Nahda Logistics*, *Orbit Labs*).
 
+## Windows: one command
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start-demo.ps1
+```
+Needs Python 3.11–3.13 and Node.js 20+. Installs dependencies, resets the SQLite demo data, starts both servers
+in their own windows and opens http://localhost:3000. Add `-KeepData` to keep the existing demo data.
+
 ## Quick start (verified path: no Docker, no paid APIs)
 
 ```bash
