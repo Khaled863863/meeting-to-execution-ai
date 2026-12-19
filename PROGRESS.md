@@ -1,21 +1,17 @@
 # PROGRESS
 
-_Last updated: 2026-12-19 (session 1)_ — legend: [x] done + verified · [~] partial · [ ] pending
+_Last updated: 2026-12-19 (session 1, final)_ — legend: [x] done + verified · [~] partial · [ ] pending
 
-## Backend — complete, 53 pytest passing
-- [x] Models (35 tables) + Alembic `0001_initial_schema` (`python -m app.seed` runs migrations, then seeds)
-- [x] Session auth (httpOnly cookie, CSRF double-submit), RBAC matrix, org scoping, restricted meetings, rate limits
-- [x] Ingestion (txt/md/vtt/srt/pdf/docx/pptx/csv/xlsx/audio) with magic-byte validation; transcript parsing
-- [x] Analyzer: Ollama if reachable, else deterministic bilingual rule-based analyzer (labelled, not "AI")
-- [x] RAG: hashing embeddings, permission-filtered hybrid retrieval, grounded Q&A with citations, scoped semantic cache
-- [x] Planning: project generation, task decomposition, dependency/timeline validation (incl. window overload), assignment with explanations, duplicate/conflict detection
-- [x] LangGraph workflow, 14 persisted stages, retry-from-stage, cancel, restart recovery, `completed_no_plan` outcome
-- [x] ToolGateway (allowlist, permission, strict schema, Slack recipient rules, approval hash / automation policy, idempotency, timeout, audit); demo adapters (simulated) + connected adapters (UNVERIFIED, env creds)
-- [x] Approvals bound to payload hash, expiry, supersede-on-edit; execution with idempotent partial-failure retry
-- [x] Follow-up scheduler (reminders, overdue escalation, blockers, dependency monitoring, weekly reports)
-- [x] Audit / security events / telemetry via background writer queue; redaction
-- [x] Tests: `tests/test_e2e_workflow.py` (spec §23 scenario), `test_security.py` (15 adversarial), `test_reliability.py` (13), `test_units.py`
-- [x] Evals: `python -m evals.run` → `evals/results/latest.json`, served at `GET /api/admin/evaluations`
+## Status: demo complete — backend 58 pytest passing, frontend built, Playwright e2e 2 passed
+- [x] Backend (all spec modules): auth/CSRF/RBAC/org scoping, ingestion, analyzer (Ollama | deterministic), RAG + grounded Q&A,
+      planning/assignment/validation, LangGraph 14-stage pipeline, ToolGateway + approvals, follow-up scheduler, observability
+- [x] Alembic `0001_initial_schema`; `python -m app.seed` migrates then seeds fictional data
+- [x] Tests: e2e workflow, `test_security.py` (15 adversarial), `test_reliability.py` (13), `test_units.py`, `test_mcp_server.py` (5)
+- [x] Evals: `python -m evals.run` → `evals/results/latest.json`, shown in Admin → Evaluations
+- [x] Frontend (Next.js 15): login, dashboard, meetings (demo/paste/upload/record), workspace, projects (Kanban/table/Gantt),
+      approvals, tasks, knowledge, team, notifications, integrations, admin; EN/AR + RTL; `e2e/demo.spec.ts`
+- [x] MCP server `app/integrations/mcp_server.py` (stdio; identity from `M2E_MCP_USER`; same gateway) — smoke-tested with an MCP client
+- [x] `docker-compose.yml` + Dockerfiles (**unverified**: no Docker daemon), `.env.example`, README, `docs/`, `demo-data/`
 
 ## Latest measured eval (rule-based analyzer, 5 fictional cases)
 decisions P=1.0 R=1.0 · action items P=0.857 R=0.923 · ideas P=0.889 R=1.0 · risks P=0.8 R=1.0 · citation validity 1.0 ·
@@ -23,16 +19,14 @@ unsupported items 0.0 · assignment dept 7/8 · timeline validation 5/5 · adver
 injection regex: dev corpus 10/10 (tuned on it), **held-out 0/8, 1/8 false positive** → regex detection is weak;
 deterministic gateway authorization is the real control. Do NOT tune on the held-out set.
 
-## Pending (in order)
-- [ ] Frontend (Next.js 15 at `frontend/`, deps installed): api client + i18n/RTL, layout, login, dashboard, meetings
-      (new/record/upload/demo), meeting workspace, projects (Kanban/table/Gantt), approvals, knowledge, team,
-      integrations, admin, notifications → Playwright e2e
-- [ ] MCP server facade over ToolGateway (`app/integrations/mcp_server.py`)
-- [ ] docker-compose (unverified: no Docker daemon here), `.env.example`
-- [ ] Docs: README, docs/security.md (threat model), docs/demo-script.md, docs/database.md, limitations
-- [ ] Copy demo files to `demo-data/`
+## Possible next work (not required for the demo)
+- Run docker-compose and connected Jira/Slack adapters against real services (both unverified)
+- Better injection detection (classifier) — held-out regex score is 0/8
+- Larger, non-synthetic evaluation set; LLM-backed eval run when Ollama is available
+- Streaming transcription for live recording
 
 ## Notes for the next session
 - Backend: `cd backend && .venv/bin/python -m app.seed --reset && .venv/bin/uvicorn app.main:app --port 8000`
 - Demo logins (password `demo1234`): admin@, board@, layla@ (Ops mgr), yousef@, amal@, khaled@, organizer@, sara@, omar@, hiba@, viewer@ `nahda.example`; admin@orbit.example (2nd org)
 - Frontend API base: Next rewrites `/api/*` → `http://localhost:8000/api/*` (same-origin cookies)
+- e2e: start backend (fresh seed) + `npm start`, then `PW_CHROMIUM_PATH=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome npx playwright test --trace off`

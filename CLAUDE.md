@@ -18,7 +18,7 @@ Update `PROGRESS.md` at the end of every work session and before context compact
 backend/            FastAPI modular monolith (Python 3.11+)
   app/api/          HTTP routers (thin; call services)
   app/security/     auth sessions, CSRF, RBAC, rate limiting, injection detection, redaction
-  app/ai/           LLM providers, router, rule-based analyzer, embeddings, transcription, prompts, cache
+  app/ai/           LLM providers + routing, rule-based analyzer, embeddings, transcription, prompts
   app/rag/          ingestion, chunking, hybrid retrieval, grounded Q&A
   app/planning/     project generation, task decomposition, assignment, dependency/timeline validation
   app/workflow/     LangGraph-orchestrated meeting pipeline with persisted stage state
