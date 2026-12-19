@@ -16,6 +16,7 @@ export default function ApprovalsPage() {
   const [filter, setFilter] = useState<F>("mine");
   const { data, error, reload } = useData<any[]>("/approvals");
   const [sel, setSel] = useState<number | null>(null);
+  const [notice, setNotice] = useState<{ tone: "green" | "amber"; text: string } | null>(null);
   const list = useMemo(() => (data ?? []).filter((a) => filter === "all" || (a.status === "pending" && (filter === "pending" || a.can_decide))), [data, filter]);
   useEffect(() => {
     if (list.length && !list.some((a) => a.id === sel)) setSel(list[0].id);
@@ -26,6 +27,7 @@ export default function ApprovalsPage() {
       <PageHeader title={t("Approval center")} description={t("Every consequential action waits here. Approval is bound to the exact payload shown; any edit creates a new request.")} />
       <Tabs<F> value={filter} onChange={setFilter} tabs={[{ value: "mine", label: t("Awaiting my decision") }, { value: "pending", label: t("All pending") }, { value: "all", label: t("History") }]} />
       {error && <Alert tone="red" className="mt-3">{error}</Alert>}
+      {notice && <Alert tone={notice.tone} className="mt-3">{notice.text}</Alert>}
       {!data ? <PageLoader /> : (
         <div className="mt-4 grid gap-4 lg:grid-cols-[340px_1fr]">
           <div className="space-y-2">
@@ -38,14 +40,14 @@ export default function ApprovalsPage() {
               </button>
             ))}
           </div>
-          {current ? <ApprovalDetail key={current.id + current.status + current.payload_hash} a={current} onChanged={(id?: number) => { if (id) setSel(id); reload(); }} /> : <div />}
+          {current ? <ApprovalDetail key={current.id + current.status + current.payload_hash} a={current} onNotice={setNotice} onChanged={(id?: number) => { if (id) setSel(id); reload(); }} /> : <div />}
         </div>
       )}
     </div>
   );
 }
 
-function ApprovalDetail({ a, onChanged }: { a: any; onChanged: (id?: number) => void }) {
+function ApprovalDetail({ a, onChanged, onNotice }: { a: any; onChanged: (id?: number) => void; onNotice: (n: { tone: "green" | "amber"; text: string } | null) => void }) {
   const { t, locale } = useI18n();
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<string | null>(null);
@@ -55,9 +57,10 @@ function ApprovalDetail({ a, onChanged }: { a: any; onChanged: (id?: number) => 
   const decide = async (decision: "approve" | "reject") => {
     setBusy(decision);
     setMsg(null);
+    onNotice(null);
     try {
       const r = await api.post(`/approvals/${a.id}/decide`, { decision, note, payload_hash: a.payload_hash });
-      setMsg(r.warning ? { tone: "amber", text: r.warning } : { tone: "green", text: decision === "approve" ? t("Approved and executed.") : t("Rejected.") });
+      onNotice(r.warning ? { tone: "amber", text: `${a.title}: ${r.warning}` } : { tone: "green", text: `${decision === "approve" ? t("Approved and executed.") : t("Rejected.")} — ${a.title}` });
       onChanged();
     } catch (e) {
       setMsg({ tone: "red", text: (e as Error).message });
@@ -90,6 +93,7 @@ function ApprovalDetail({ a, onChanged }: { a: any; onChanged: (id?: number) => 
   const jira = (p.tool_calls ?? []).filter((c: any) => c.tool.startsWith("jira."));
   const slack = (p.tool_calls ?? []).filter((c: any) => c.tool.startsWith("slack."));
   const pending = a.status === "pending";
+  const names: Record<number, string> = Object.fromEntries((p.tasks ?? []).filter((x: any) => x.assignee_employee_id).map((x: any) => [x.assignee_employee_id, x.assignee_name]));
   return (
     <Card>
       <CardHeader>
@@ -144,7 +148,7 @@ function ApprovalDetail({ a, onChanged }: { a: any; onChanged: (id?: number) => 
             <p className="mb-1.5 text-xs font-medium text-muted-foreground">{t("Exact external actions that will run on approval")}</p>
             <div className="space-y-1.5">
               {jira.map((c: any, i: number) => <div key={i} className="flex items-start gap-2 rounded-md bg-muted/60 p-2 text-xs"><Ticket className="mt-0.5 size-3.5 shrink-0" /><span><code>{c.tool}</code> — {c.args.summary ?? c.args.key}{c.args.due_date && ` · ${t("due")} ${c.args.due_date}`}</span></div>)}
-              {slack.map((c: any, i: number) => <div key={i} className="flex items-start gap-2 rounded-md bg-muted/60 p-2 text-xs"><MessageSquare className="mt-0.5 size-3.5 shrink-0" /><span><code>{c.tool}</code> → {c.args.channel ?? `${t("DM to employee")} #${c.args.recipient_employee_id}`}: “{c.args.text?.slice(0, 160)}{c.args.text?.length > 160 && "…"}”</span></div>)}
+              {slack.map((c: any, i: number) => <div key={i} className="flex items-start gap-2 rounded-md bg-muted/60 p-2 text-xs"><MessageSquare className="mt-0.5 size-3.5 shrink-0" /><span><code>{c.tool}</code> → {c.args.channel ?? `${t("DM to")} ${names[c.args.recipient_employee_id] ?? "#" + c.args.recipient_employee_id}`}: “{c.args.text?.slice(0, 160)}{c.args.text?.length > 160 && "…"}”</span></div>)}
             </div>
             <p className="mt-1 text-[11px] text-muted-foreground">{t("Integrations in demo mode write only to the local simulated Jira/Slack and are labelled as simulated.")}</p>
           </div>
@@ -154,10 +158,16 @@ function ApprovalDetail({ a, onChanged }: { a: any; onChanged: (id?: number) => 
           <div>
             <p className="mb-1.5 text-xs font-medium text-muted-foreground">{t("Evidence from the meeting")}</p>
             <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin">
-              {a.evidence.map((e: any, i: number) => (
+              {a.evidence.map((e: any, i: number) => e.type === "source" ? (
                 <blockquote key={i} className="border-s-2 border-primary/40 ps-2 text-xs" dir="auto">
                   “{e.quote}” <span className="text-muted-foreground">— {e.speaker ?? ""} {e.timestamp && `@ ${e.timestamp}`}</span>
                 </blockquote>
+              ) : e.type === "related_project" ? (
+                <p key={i} className="text-xs"><Badge tone="blue">{t("related project")}</Badge> {e.key} — {e.title} <span className="text-muted-foreground">({t(e.relation?.replaceAll("_", " ") ?? "")}, {t("similarity")} {e.score})</span></p>
+              ) : e.type === "conflict" ? (
+                <p key={i} className="text-xs" dir="auto"><Badge tone="amber">{t("conflict")}</Badge> {e.historical_decision} <span className="text-muted-foreground">({e.meeting_title})</span></p>
+              ) : (
+                <p key={i} className="text-xs"><Badge tone="amber">{t((e.type ?? "").replaceAll("_", " "))}</Badge> {e.message}</p>
               ))}
             </div>
           </div>

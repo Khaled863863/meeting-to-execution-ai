@@ -33,8 +33,8 @@ export default function ProjectsPage() {
                 <h3 className="mt-1 font-medium leading-snug">{p.title}</h3>
                 <p className="mt-1 line-clamp-2 text-xs text-muted-foreground" dir="auto">{p.problem_statement}</p>
                 <div className="mt-3 flex items-center gap-2">
-                  <Progress value={(p.metrics?.completion_rate ?? 0) * 100} />
-                  <span className="text-xs tabular-nums text-muted-foreground">{Math.round((p.metrics?.completion_rate ?? 0) * 100)}%</span>
+                  <Progress value={(p.metrics?.completion_rate ?? 0)} />
+                  <span className="text-xs tabular-nums text-muted-foreground">{Math.round((p.metrics?.completion_rate ?? 0))}%</span>
                 </div>
                 <div className="mt-2 flex flex-wrap gap-x-3 text-[11px] text-muted-foreground">
                   <span>{p.department ?? "—"}</span>

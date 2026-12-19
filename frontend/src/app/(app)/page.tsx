@@ -30,7 +30,7 @@ export default function Dashboard() {
         <Stat label={t("Pending approvals")} value={data.approvals_pending} icon={<ClipboardCheck />} tone={data.approvals_pending ? "amber" : undefined} hint={t("{n} tasks awaiting approval", { n: data.tasks_awaiting_approval })} />
         <Stat label={t("Active projects")} value={data.active_projects} icon={<FolderKanban />} />
         <Stat label={t("Overdue tasks")} value={data.overdue_tasks} icon={<AlertTriangle />} tone={data.overdue_tasks ? "red" : undefined} />
-        <Stat label={t("Completion rate")} value={`${Math.round(data.completion_rate * 100)}%`} icon={<CheckCircle2 />} />
+        <Stat label={t("Completion rate")} value={`${Math.round(data.completion_rate)}%`} icon={<CheckCircle2 />} />
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
@@ -53,7 +53,7 @@ export default function Dashboard() {
             {statuses.some((s) => s.value) ? (
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie data={statuses} dataKey="value" nameKey="name" innerRadius={45} outerRadius={75} paddingAngle={2}>
+                  <Pie data={statuses} dataKey="value" nameKey="name" innerRadius={45} outerRadius={75} paddingAngle={2} isAnimationActive={false}>
                     {statuses.map((s) => <Cell key={s.name} fill={STATUS_COLORS[s.name] ?? "#64748b"} />)}
                   </Pie>
                   <Tooltip formatter={(v, n) => [v, t(String(n).replaceAll("_", " "))]} />

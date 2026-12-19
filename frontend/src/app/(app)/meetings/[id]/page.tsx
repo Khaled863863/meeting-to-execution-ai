@@ -277,7 +277,7 @@ function ItemRow({ item, editable, onCite, reload }: { item: any; editable: bool
           </div>
         </div>
       ) : (
-        <p className={cn("mt-1.5 text-sm", item.review_status === "rejected" && "line-through")}>{item.text}</p>
+        <p dir="auto" className={cn("mt-1.5 text-sm", item.review_status === "rejected" && "line-through")}>{item.text}</p>
       )}
       <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground">
         {item.speaker_label && <span>{item.speaker_label}{item.source_refs?.[0] && !item.source_refs[0].speaker_verified && <span title={t("Speaker name taken from the transcript label; not verified.")}> ({t("unverified speaker")})</span>}</span>}

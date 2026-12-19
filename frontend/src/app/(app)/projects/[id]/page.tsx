@@ -163,7 +163,7 @@ function TaskTable({ tasks, subtasks, onOpen }: { tasks: any[]; subtasks: any[];
 
 function Gantt({ project, tasks, ext, deps }: { project: any; tasks: any[]; ext: any[]; deps: any[] }) {
   const { t, locale } = useI18n();
-  const rows = [...tasks, ...ext.map((e) => ({ ...e, external: true }))].filter((x) => x.due_date);
+  const rows = [...tasks, ...ext.map((e) => ({ ...e, isExternal: true }))].filter((x) => x.due_date);
   const dates = rows.flatMap((x) => [x.start_date ?? x.due_date, x.due_date]).concat([project.start_date, project.end_date].filter(Boolean));
   if (!rows.length) return <p className="text-sm text-muted-foreground">{t("No dated tasks.")}</p>;
   const min = new Date(dates.reduce((a, b) => (a < b ? a : b)) + "T00:00:00").getTime();
@@ -175,7 +175,7 @@ function Gantt({ project, tasks, ext, deps }: { project: any; tasks: any[]; ext:
   const c = new Date(min);
   c.setDate(1);
   while (c.getTime() < max) {
-    if (c.getTime() >= min) months.push({ label: c.toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", { month: "short", year: "2-digit" }), left: ((c.getTime() - min) / span) * 100 });
+    if (c.getTime() >= min) months.push({ label: c.toLocaleDateString(locale === "ar" ? "ar-EG" : "en-GB", { month: "short", year: "numeric" }), left: ((c.getTime() - min) / span) * 100 });
     c.setMonth(c.getMonth() + 1);
   }
   const keyOf = Object.fromEntries(rows.map((r) => [r.id, r.key]));
@@ -199,8 +199,8 @@ function Gantt({ project, tasks, ext, deps }: { project: any; tasks: any[]; ext:
                 </div>
                 <div className="relative h-5 flex-1 rounded bg-muted/50">
                   {today >= min && today <= max && <div className="absolute inset-y-0 w-px bg-danger/60" style={{ insetInlineStart: `${((today - min) / span) * 100}%` }} />}
-                  <div className={cn("absolute inset-y-0.5 rounded", x.external ? "border border-dashed border-slate-500 bg-slate-200" : colors[x.execution_status] ?? "bg-slate-400", x.approval_status !== "approved" && !x.external && "opacity-60")} style={{ insetInlineStart: `${s}%`, width: `${Math.max(e - s, 0.8)}%` }} title={`${fmtDate(x.start_date, locale)} → ${fmtDate(x.due_date, locale)}`}>
-                    {!x.external && x.progress > 0 && <div className="h-full rounded bg-black/15" style={{ width: `${x.progress}%` }} />}
+                  <div className={cn("absolute inset-y-0.5 rounded", x.isExternal ? "border border-dashed border-slate-500 bg-slate-200" : colors[x.execution_status] ?? "bg-slate-400", x.approval_status !== "approved" && !x.isExternal && "opacity-60")} style={{ insetInlineStart: `${s}%`, width: `${Math.max(e - s, 0.8)}%` }} title={`${fmtDate(x.start_date, locale)} → ${fmtDate(x.due_date, locale)}`}>
+                    {!x.isExternal && x.progress > 0 && <div className="h-full rounded bg-black/15" style={{ width: `${x.progress}%` }} />}
                   </div>
                 </div>
               </div>
