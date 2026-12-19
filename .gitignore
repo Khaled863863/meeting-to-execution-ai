@@ -1,0 +1,22 @@
+# dependencies / builds
+node_modules/
+.next/
+out/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# local data / generated
+backend/data/
+backend/storage/*
+!backend/storage/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+graphify-out/
+test-results/
+playwright-report/
+# secrets
+.env
+.env.*
+!.env.example
