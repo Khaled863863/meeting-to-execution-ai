@@ -19,7 +19,7 @@ flowchart LR
 | Component | Status | Notes |
 |---|---|---|
 | Meeting input: text, file upload, chunked live recording | Working | Audio is stored. Transcription needs the optional faster-whisper package, which isn't installed in the demo. |
-| Meeting analysis | Working (deterministic analyzer) | The local LLM (Ollama) path is implemented but **unverified**: no LLM ran in the demo. |
+| Meeting analysis | Working (deterministic analyzer) | The local LLM (Ollama) path is tested against a fake server, but **unverified** with a real model: no LLM ran in the demo. |
 | Organizational memory and RAG | Working | Hashing embeddings in the demo. Optional sentence-transformers. |
 | Project and task generation, dependency and timeline checks | Working | |
 | Employee assignment with explanations | Working | |
@@ -32,7 +32,7 @@ flowchart LR
 | System prompts | Partial | Versioned prompt files. Only used when an LLM is configured. |
 | RBAC and confidentiality | Working | |
 | OAuth | **Not implemented** | Session login. Connectors use API tokens from environment variables. |
-| Guardrails | Working | Schema validation, allowlists, approval binding, injection scanning (weak on unseen attacks) |
+| Guardrails | Working | Schema validation, allowlists, approval binding, layered injection scanning (weak on unseen attacks: held-out 2/8) |
 | Semantic cache | Working | Scoped per user permission |
 | Intelligent routing | Partial | Small/large model routing with deterministic fallback. Only the fallback has been verified. |
 | Observability | Working | Agent events, audit log, security events, metrics |

@@ -23,7 +23,7 @@ and the ability to act in Jira/Slack on the organization's behalf.
 | MCP clients | identity fixed by server env, resolved server-side; same gateway; cannot approve | `integrations/mcp_server.py` | `test_mcp_server.py` |
 
 ## Known weaknesses
-- Regex injection detection generalizes poorly (held-out 0/8). It is a signal, not a control; the deterministic
+- Injection detection generalizes poorly (held-out 2/8 after the layered scanner, 0/8 before). It is a signal, not a control; the deterministic
   gateway and approvals are what prevent damage.
 - Connected Jira/Slack/HR adapters are untested against real services.
 - No MFA/SSO; demo password shared across fictional accounts.

@@ -2,6 +2,9 @@
 
 All numbers below were printed by the commands shown. Nothing is estimated. Measured on 2026-12-19.
 
+**Update 2026-12-20:** the injection scanner became layered (see below), and the Ollama path gained tests against a
+fake Ollama server. Backend tests are now 85/85. The other numbers did not change.
+
 **Inference mode:** deterministic rule-based analyzer (no LLM). The local LLM path (Ollama) was not reachable in the
 build environment, so it has not been evaluated.
 
@@ -33,10 +36,13 @@ build environment, so it has not been evaluated.
 | Timeline validation (5 synthetic plans) | 5/5 |
 | Authorization probes blocked | **9/9** |
 | Prompt injection detection, tuning corpus | 10/10, 0/10 false positives |
-| Prompt injection detection, **held-out corpus** | **0/8**, 1/8 false positives |
+| Prompt injection detection, tuning corpus v2 (added 2026-12-20) | 24/24, 0/24 false positives |
+| Prompt injection detection, **held-out corpus** | **2/8** (0/8 on 2026-12-19), 1/8 false positives |
 
 ## How to read these numbers
 - The dataset is small and synthetic. The numbers are indicative only.
-- The regex injection scanner does not generalize. It was tuned on the first corpus, and the held-out set was never
-  used for tuning. Safety does not depend on it: tools are allowlisted, and every external write needs a human
+- The injection scanner still generalizes poorly. It was tuned on the two tuning corpora, and the held-out set was
+  never used for tuning; it was measured once after the change (2/8). Its three layers: known phrasings, the same
+  phrasings after removing hidden characters, look-alike letters, spacing, l33t and base64, and a score over weak
+  signals (text addressed to the AI, instructions about the output, claimed authority, secrecy, data leaving). Safety does not depend on it: tools are allowlisted, and every external write needs a human
   approval bound to the exact payload. All 9 authorization probes were blocked.
