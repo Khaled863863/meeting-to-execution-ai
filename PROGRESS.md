@@ -1,6 +1,6 @@
 # PROGRESS
 
-_Last updated: 2026-12-19 (session 1, final)_ — legend: [x] done + verified · [~] partial · [ ] pending
+_Last updated: 2026-12-20 (session 2, branch `claude/day2-hardening`)_ — legend: [x] done + verified · [~] partial · [ ] pending
 
 ## Status: demo complete — backend 58 pytest passing, frontend built, Playwright e2e 2 passed
 - [x] Backend (all spec modules): auth/CSRF/RBAC/org scoping, ingestion, analyzer (Ollama | deterministic), RAG + grounded Q&A,
@@ -23,6 +23,18 @@ decisions P=1.0 R=1.0 · action items P=0.857 R=0.923 · ideas P=0.889 R=1.0 · 
 unsupported items 0.0 · assignment dept 7/8 · timeline validation 5/5 · adversarial probes blocked 9/9 ·
 injection regex: dev corpus 10/10 (tuned on it), **held-out 0/8, 1/8 false positive** → regex detection is weak;
 deterministic gateway authorization is the real control. Do NOT tune on the held-out set.
+
+## Session 2 (2026-12-20), branch `claude/day2-hardening`, draft PR
+- [x] Injection scanner is layered: known phrasings, the same phrasings on de-obfuscated variants (invisible chars,
+      Cyrillic/Greek look-alikes, spaced-out letters, l33t, base64), and a weak-signal score. New tuning corpus
+      `evals/injection_dev_v2.json` (24/24, 0/24 FP). Held-out measured once after the change: **2/8** (was 0/8), FP 1/8.
+      No new flags on the 130 demo/eval transcript lines. Do NOT tune on the held-out set.
+- [x] `tests/test_llm_path.py`: Ollama path against a fake server (valid output used, bad citations dropped, flagged
+      segments kept out of the prompt, invalid output retried then fallback, unreachable → fallback, sensitive data never
+      routed external). Still no real model run.
+- [x] `start-demo.ps1 -WithOllama`: uses a running local Ollama model if present, otherwise says so and stays deterministic.
+      Not run on Windows from here (no PowerShell in the container).
+- [x] Backend 85/85 pytest. Frontend unchanged; Playwright not re-run this session.
 
 ## Possible next work (not required for the demo)
 - Run docker-compose and connected Jira/Slack adapters against real services (both unverified)

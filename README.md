@@ -8,8 +8,9 @@ English and Arabic (RTL). Runs free and offline. Hackathon prototype with fictio
 ▶ **Demo video `demo-final.mp4` (3:10) and highlights (0:46), captioned, with background music:** [watch here](https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj): a live recording of the running app in demo mode.
 Submission materials: [`submission/`](submission/).
 
-> **Current demo mode, stated plainly:** analysis uses the **deterministic analyzer, with no LLM**. Ollama support is
-> implemented but was not verified. **HR, Jira and Slack are simulated adapters**, and every record they produce is
+> **Current demo mode, stated plainly:** analysis uses the **deterministic analyzer, with no LLM**. The Ollama path is
+> tested against a fake Ollama server (wiring, citation checks, fallback), but no real model has been run or evaluated.
+> To try a real local model: `start-demo.ps1 -WithOllama`. **HR, Jira and Slack are simulated adapters**, and every record they produce is
 > labelled `simulated`.
 
 ## Problem
@@ -75,13 +76,15 @@ Status per component (working / simulated / partial / unverified / not implement
 - Untrusted content (transcripts, documents, retrieved chunks, tool output) is delimited, scanned and never chooses tools.
 - Details: [`submission/SECURITY_OVERVIEW.md`](submission/SECURITY_OVERVIEW.md) · threat model: [`docs/security.md`](docs/security.md).
 
-## Results (as measured, 2026-12-19)
-- **58/58 backend tests pass** (including 15 adversarial security tests and 13 reliability tests). **2/2 Playwright e2e tests pass.**
+## Results (as measured, 2026-12-19; tests and injection scanner updated 2026-12-20)
+- **85/85 backend tests pass** (including 15 adversarial security tests, 13 reliability tests, 21 injection-layer
+  tests and 6 LLM-path tests against a fake Ollama server). **2/2 Playwright e2e tests pass.**
 - Evaluation on 5 fictional meetings, deterministic analyzer: decisions P/R 1.00/1.00 · action items 0.857/0.923 ·
   ideas 0.889/1.00 · risks 0.80/1.00 · citation validity 1.00 · conflicts 5/5 · timeline checks 5/5 ·
   **authorization probes blocked 9/9**.
-- Prompt-injection regex: 10/10 on the corpus it was tuned on, **0/8 on a held-out corpus**. Detection is weak; the
-  approval gate is the real control.
+- Prompt-injection scanner (layered since 2026-12-20: normalisation of hidden text + weak-signal scoring):
+  10/10 and 24/24 on the two corpora it was tuned on, **2/8 on the held-out corpus** (was 0/8), 1/8 false positive.
+  Detection is still weak on unseen phrasing; the approval gate is the real control.
 
 Full table: [`submission/EVALUATION_RESULTS.md`](submission/EVALUATION_RESULTS.md).
 
@@ -110,16 +113,17 @@ MCP server: `M2E_MCP_USER=layla@nahda.example python -m app.integrations.mcp_ser
 Walkthrough: [`submission/DEMO_GUIDE.md`](submission/DEMO_GUIDE.md).
 
 ## Known limitations
-- The demo runs without an LLM. LLM-backed analysis through Ollama is implemented but was not run or evaluated here.
+- The demo runs without an LLM by default. The Ollama path is covered by tests with a fake server, but a real model has
+  not been run or evaluated here.
 - HR, Jira and Slack are simulated. The connected adapters have not been tested against real services. There is no OAuth.
 - Audio transcription needs the optional faster-whisper package. Live recording uploads 30-second chunks (no streaming STT).
-- The evaluation set is small and synthetic. The injection regex fails on unseen phrasing.
+- The evaluation set is small and synthetic. The injection scanner catches only 2/8 unseen attacks.
 - Docker Compose and PostgreSQL have not been verified. There is no public hosted demo (free hosts require account registration).
 
 ## Roadmap
 1. Run and evaluate the local LLM path (Ollama `qwen2.5`) against the same gold set.
 2. Verify the real Jira and Slack connectors with OAuth, in a sandbox workspace.
-3. Replace the regex injection detector with a classifier and measure it on the held-out set.
+3. Add a classifier (or the local LLM as a second judge) to the injection scanner and measure it on a fresh held-out set.
 4. Expand the evaluation set (20–30 meetings, more Arabic and indirect commitments).
 5. Streaming transcription, calendar integration, SSO/MFA, and a hosted demo.
 

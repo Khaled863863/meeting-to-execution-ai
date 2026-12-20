@@ -8,9 +8,12 @@
   Options:
       -KeepData   keep the existing demo database (default: reset to fresh fictional seed data)
       -Rebuild    force a fresh frontend production build
+      -WithOllama use a local Ollama model for analysis if one is running (free, offline, data stays on
+                  this laptop). Setup once: install Ollama from ollama.com, then run  ollama pull qwen2.5:3b
+                  If no model is found, the demo falls back to the deterministic analyzer and says so.
   Requires: Python 3.11-3.13 and Node.js 20+ on PATH.
 #>
-param([switch]$KeepData, [switch]$Rebuild)
+param([switch]$KeepData, [switch]$Rebuild, [switch]$WithOllama)
 
 $ErrorActionPreference = "Stop"
 $Root     = $PSScriptRoot
@@ -79,6 +82,26 @@ $env:PYTHONUTF8             = "1"            # Arabic text + UTF-8 files on Wind
 $env:PYTHONIOENCODING       = "utf-8"
 $env:BACKEND_URL            = $BackendUrl
 $env:NEXT_TELEMETRY_DISABLED = "1"
+
+if ($WithOllama) {
+    Step "Checking for a local Ollama model"
+    $models = @()
+    try {
+        $tags = Invoke-RestMethod -Uri "http://127.0.0.1:11434/api/tags" -TimeoutSec 3
+        $models = @($tags.models | ForEach-Object { $_.name })
+    } catch { $models = @() }
+    if ($models.Count -gt 0) {
+        $env:LLM_PROVIDER        = "auto"   # Ollama first, deterministic analyzer if a call fails
+        $env:OLLAMA_BASE_URL     = "http://127.0.0.1:11434"
+        $env:LLM_TIMEOUT_SECONDS = "300"    # CPU laptops are slow; the fallback still covers a timeout
+        if ($models -contains "qwen2.5:3b") { $env:OLLAMA_SMALL_MODEL = "qwen2.5:3b" } else { $env:OLLAMA_SMALL_MODEL = $models[0] }
+        if (-not ($models -contains "qwen2.5:7b")) { $env:OLLAMA_LARGE_MODEL = $env:OLLAMA_SMALL_MODEL }
+        Write-Host "Ollama found with: $($models -join ', '). Analysis will use $($env:OLLAMA_SMALL_MODEL)." -ForegroundColor Green
+    } else {
+        Write-Host "No Ollama model is running on port 11434, so the demo uses the deterministic analyzer (no LLM)." -ForegroundColor Yellow
+        Write-Host "To enable it: install Ollama from ollama.com, run  ollama pull qwen2.5:3b  and start this script again with -WithOllama."
+    }
+}
 
 # ---------------------------------------------------------------- backend
 Step "Backend: Python virtual environment + dependencies"

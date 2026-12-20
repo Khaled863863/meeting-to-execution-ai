@@ -29,5 +29,5 @@ uploads, SQL injection, IDOR and rate limiting.
 
 ## Known gaps
 - No OAuth/SSO or MFA. The demo uses one shared password for fictional accounts.
-- Injection detection is weak on unseen phrasing (held-out 0/8).
+- Injection detection is weak on unseen phrasing (held-out 2/8, up from 0/8).
 - The connected (real) Jira, Slack and HR adapters have not been tested against real services.
