@@ -94,7 +94,7 @@ def test_sensitive_meeting_never_routes_to_external(monkeypatch):
     s = llm.get_settings()
     monkeypatch.setattr(llm, "ollama_status", lambda force=False: (False, []))
     monkeypatch.setattr(llm, "record_event", lambda *a, **k: None)
-    for k, v in {"allow_external_llm": True, "external_llm_base_url": "https://api.example/v1",
+    for k, v in {"llm_provider": "auto", "allow_external_llm": True, "external_llm_base_url": "https://api.example/v1",
                  "external_llm_model": "m"}.items():
         monkeypatch.setattr(s, k, v)
     assert llm.route("meeting_analysis", sensitive=True).provider == "rule_based"

@@ -107,9 +107,12 @@ for r in (auth.router, meetings.router, projects.router, approvals.router, knowl
 @app.get("/api/health")
 def health():
     from app.ai.embeddings import get_embedder
-    from app.ai.llm import ollama_status
+    from app.ai.llm import status_summary
     from app.ai.transcription import status as stt
-    ok, models = ollama_status()
+    s = status_summary()
+    ok, models = s["ollama"]["available"], s["ollama"]["models"]
     return {"status": "ok", "llm": {"ollama_available": ok, "models": models,
+                                    "external_usable": s["external"]["usable"],
+                                    "active_for_meetings": s["active_for_meetings"],
                                     "fallback": "rule_based (deterministic, not AI inference)" if not ok else None},
             "embeddings": get_embedder().name, "transcription": stt(), "integration_mode_default": get_settings().integration_mode}

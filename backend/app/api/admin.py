@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.ai.llm import PROMPT_VERSION, ollama_status
+from app.ai.llm import PROMPT_VERSION, ollama_status, status_summary
 from app.config import get_settings
 from app.db import get_db
 from app.followup.scheduler import process_org
@@ -239,9 +239,12 @@ def llm_settings(ctx: Ctx = Depends(require("observability.read")), db: Session 
             "ollama": {"base_url_configured": bool(st.ollama_base_url), "available": ok, "models": models,
                        "small_model": st.ollama_small_model, "large_model": st.ollama_large_model},
             "active_analyzer": f"ollama ({st.ollama_small_model}/{st.ollama_large_model})" if ok else
-            "rule_based — deterministic fallback, NOT AI inference",
-            "external_llm": {"allowed": st.allow_external_llm, "configured": bool(st.external_llm_base_url),
-                             "policy": "Never used for sensitive data; disabled by default."},
+            status_summary()["active_for_meetings"],
+            "external_llm": {"allowed": st.allow_external_llm, "configured": bool(st.external_llm_base_url and st.external_llm_model),
+                             "model": st.external_llm_model if st.allow_external_llm else None,
+                             "allowed_for_sensitive": st.external_llm_allow_sensitive,
+                             "policy": "Never used for sensitive data unless EXTERNAL_LLM_ALLOW_SENSITIVE=true "
+                                       "(fictional demo data only); disabled by default."},
             "embeddings": get_embedder().name, "transcription": stt(), "kb_version": org.kb_version}
 
 
