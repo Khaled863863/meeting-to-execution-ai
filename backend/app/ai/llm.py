@@ -21,7 +21,7 @@ from app.ai.providers import ProviderError, extract_json
 from app.config import get_settings
 from app.observability.telemetry import estimate_tokens, record_event
 
-PROMPT_VERSION = "2026.12.1"
+PROMPT_VERSION = "2026.12.2"
 PROMPT_DIR = Path(__file__).parent / "prompts"
 
 

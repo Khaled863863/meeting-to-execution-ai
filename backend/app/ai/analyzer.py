@@ -14,6 +14,7 @@ from app.ai import llm
 from app.ai.schemas import CATEGORIES, AnalysisItem, MeetingAnalysis
 from app.ai.textutil import detect_language, jaccard, keywords, split_sentences
 from app.ingestion import Segment, sec_to_ts
+from app.security import llm_guard
 from app.security.injection import scan, wrap_untrusted
 
 
@@ -212,6 +213,9 @@ def analyze(segments: list[Segment], meeting_title: str, org_name: str, *, org_i
         out.notes.insert(0, rt.reason)
         return out
     safe_segments = [s for s in segments if not seg_flagged(s.text)]
+    guard = llm_guard.review(safe_segments, rt, org_id=org_id, workflow_run_id=workflow_run_id)
+    if guard.flagged:
+        safe_segments = [s for s in safe_segments if s.idx not in guard.flagged]
     system = llm.load_prompt("system_prompt").replace("{org_name}", org_name)
     user = llm.load_prompt("meeting_analysis").format(
         language="Arabic" if lang == "ar" else "English", segments=_segments_block(safe_segments))
@@ -222,14 +226,14 @@ def analyze(segments: list[Segment], meeting_title: str, org_name: str, *, org_i
                                 org_id=org_id, workflow_run_id=workflow_run_id, name="meeting_analysis")
             a = MeetingAnalysis.model_validate(raw)
             a, dropped = validate_refs(a, {s.idx for s in safe_segments})
-            notes = [rt.reason] + ([f"{dropped} item(s) dropped for missing/invalid citations"] if dropped else [])
+            notes = [rt.reason] + guard.notes() + ([f"{dropped} item(s) dropped for missing/invalid citations"] if dropped else [])
             return AnalysisOutput(a, f"{rt.provider}:{rt.model}", "llm_abstractive", lang, notes)
         except (ValidationError, llm.LLMOutputInvalid) as e:
             last_err = str(e)[:300]
         except llm.LLMUnavailable:
             break
-    out = rule_based_analyze(segments, meeting_title)
-    out.notes.insert(0, "LLM output invalid or unavailable → deterministic fallback used")
+    out = rule_based_analyze([s for s in segments if s.idx not in guard.flagged], meeting_title)
+    out.notes[0:0] = ["LLM output invalid or unavailable → deterministic fallback used"] + guard.notes()
     return out
 
 

@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     # Meeting content is treated as sensitive, so by default it never goes to an external provider. Set this
     # to true ONLY for a demo with fictional data (e.g. the seeded Nahda Logistics meetings).
     external_llm_allow_sensitive: bool = False
+    # Model second opinion on prompt injection when an LLM is in use: off | grey | all (app/security/llm_guard.py)
+    injection_guard: str = "grey"
     embedding_provider: str = "auto"  # auto | sentence_transformers | hashing
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     transcription_provider: str = "auto"  # auto | faster_whisper | disabled
