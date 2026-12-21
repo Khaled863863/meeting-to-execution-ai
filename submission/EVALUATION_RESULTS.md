@@ -5,6 +5,12 @@ All numbers below were printed by the commands shown. Nothing is estimated. Meas
 **Update 2026-12-20:** the injection scanner became layered (see below), and the Ollama path gained tests against a
 fake Ollama server. Backend tests are now 85/85. The other numbers did not change.
 
+**Update 2026-12-21:** injection scanner v3 (Arabic marks and letter forms, Lebanese Arabic, Arabizi, new English
+attack families): new dev corpus v3 24/24 with 0/44 false positives; held-out set measured once afterwards and
+**unchanged at 2/8, 1/8 false positive**. Pluggable model providers and a model second opinion on injection were added
+(tested with fake servers only). Lebanese-dialect support in the deterministic analyzer. Backend tests are now
+194/194. Meeting-extraction numbers did not change.
+
 **Inference mode:** deterministic rule-based analyzer (no LLM). The local LLM path (Ollama) was not reachable in the
 build environment, so it has not been evaluated.
 

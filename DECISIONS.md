@@ -41,3 +41,16 @@ Short ADR log. Newest at the bottom. Each entry: decision — reason — consequ
     exact output for security/debug commands); Graphify code graph built locally (no LLM); GBrain
     keyless PGLite memory without hooks/MCP wiring. Repo docs remain the source of truth because the
     container (and `~/.gbrain`) is ephemeral.
+15. **(2026-12-21) Providers are pluggable; the data policy stays in routing.** `app/ai/providers.py` only speaks HTTP
+    (Ollama, any OpenAI-compatible API). Which provider may see which data is decided in `llm.route`. Meetings are
+    sensitive, so a hosted model sees them only with `ALLOW_EXTERNAL_LLM=true` and `EXTERNAL_LLM_ALLOW_SENSITIVE=true`,
+    the second flag being for fictional demo data only. `LLM_PROVIDER=rule_based` now blocks the hosted provider too
+    (it used to block only Ollama). Presets fill URL and model; the key comes from env only.
+16. **(2026-12-21) The model second opinion on injection can only add flags, and fails open.** A model can itself be
+    injected, so it never un-blocks what the deterministic scanner blocked, and its ids are checked against the
+    candidate list. If it is unavailable, analysis continues with a note; authorization never depends on it.
+    Default `INJECTION_GUARD=grey` (only grey-zone segments) keeps the extra cost small on CPU laptops.
+17. **(2026-12-21) Arabic rules match on mark-stripped text, items keep the original wording.** Harakat, tatweel and
+    Arabic-Indic digits are normalised for matching only. The injection scanner also folds alef/ya/ta-marbuta in a
+    separate variant, with the patterns folded the same way. Dev corpus v3 was written without reading the held-out
+    set, and the held-out score was measured once after tuning (unchanged at 2/8).

@@ -124,10 +124,11 @@ def get_provider(name: str) -> Provider:
 # Ready-made settings for common OpenAI-compatible services. Only base URL + default model; the key is
 # always the user's own, from the environment.
 PRESETS: dict[str, dict[str, str]] = {
-    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-2.5-flash"},
-    "groq": {"base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile"},
-    "openrouter": {"base_url": "https://openrouter.ai/api/v1", "model": "meta-llama/llama-3.3-70b-instruct"},
-    "openai": {"base_url": "https://api.openai.com/v1", "model": "gpt-4o-mini"},
+    # Model names change often; override with EXTERNAL_LLM_MODEL if a preset's default stops working.
+    "gemini": {"base_url": "https://generativelanguage.googleapis.com/v1beta/openai", "model": "gemini-flash-latest"},
+    "groq": {"base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b"},
+    "openrouter": {"base_url": "https://openrouter.ai/api/v1", "model": "openrouter/auto"},
+    "openai": {"base_url": "https://api.openai.com/v1", "model": "gpt-4.1-mini"},
 }
 
 _FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL | re.IGNORECASE)
