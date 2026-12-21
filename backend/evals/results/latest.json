@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-21T21:26:44+00:00",
+ "generated_at": "2026-12-21T21:28:58+00:00",
  "llm_provider": "rule_based",
  "note": "Measured by evals/run.py on fictional data; analyzer is the deterministic rule-based analyzer unless LLM_PROVIDER=auto and a local Ollama model is reachable.",
  "extraction": {
@@ -8,7 +8,7 @@
     "id": "brainstorm_ideas_only",
     "language": "en",
     "analyzer": "rule_based",
-    "latency_ms": 236,
+    "latency_ms": 181,
     "scores": {
      "decisions": {
       "tp": 0,
@@ -48,7 +48,7 @@
     "id": "cx_steering_mixed",
     "language": "mixed",
     "analyzer": "rule_based",
-    "latency_ms": 392,
+    "latency_ms": 354,
     "scores": {
      "decisions": {
       "tp": 4,
@@ -90,7 +90,7 @@
     "id": "finance_mixed",
     "language": "mixed",
     "analyzer": "rule_based",
-    "latency_ms": 264,
+    "latency_ms": 201,
     "scores": {
      "decisions": {
       "tp": 2,
@@ -130,7 +130,7 @@
     "id": "hr_policy_ar",
     "language": "ar",
     "analyzer": "rule_based",
-    "latency_ms": 238,
+    "latency_ms": 228,
     "scores": {
      "decisions": {
       "tp": 2,
@@ -170,7 +170,7 @@
     "id": "warehouse_en",
     "language": "en",
     "analyzer": "rule_based",
-    "latency_ms": 276,
+    "latency_ms": 261,
     "scores": {
      "decisions": {
       "tp": 2,

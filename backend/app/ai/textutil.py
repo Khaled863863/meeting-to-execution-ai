@@ -40,6 +40,15 @@ def normalize_ar(text: str) -> str:
     return text
 
 
+_AR_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹٪", "01234567890123456789%")
+
+
+def strip_ar_marks(text: str) -> str:
+    """Remove harakat and tatweel and turn Arabic-Indic digits and ٪ into ASCII. Letters are kept as written,
+    so patterns that spell hamza forms still match. Used before rule matching, never on displayed text."""
+    return _DIACRITICS.sub("", text).translate(_AR_DIGITS)
+
+
 def normalize(text: str) -> str:
     return normalize_ar(text.lower())
 
