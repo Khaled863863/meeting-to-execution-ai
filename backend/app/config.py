@@ -4,6 +4,7 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic import model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -34,7 +35,7 @@ class Settings(BaseSettings):
     max_upload_mb: int = 25
 
     # AI
-    llm_provider: str = "auto"  # auto | ollama | rule_based
+    llm_provider: str = "auto"  # auto | ollama | external | rule_based
     ollama_base_url: str = "http://localhost:11434"
     ollama_small_model: str = "qwen2.5:3b"
     ollama_large_model: str = "qwen2.5:7b"
@@ -43,6 +44,14 @@ class Settings(BaseSettings):
     external_llm_base_url: str | None = None  # OpenAI-compatible endpoint (optional)
     external_llm_model: str | None = None
     external_llm_api_key: str | None = None
+    # Shortcut that fills EXTERNAL_LLM_BASE_URL / EXTERNAL_LLM_MODEL when they are empty:
+    # gemini | groq | openrouter | openai (see app/ai/providers.py PRESETS). The key is still yours, from env.
+    external_llm_preset: str | None = None
+    # Meeting content is treated as sensitive, so by default it never goes to an external provider. Set this
+    # to true ONLY for a demo with fictional data (e.g. the seeded Nahda Logistics meetings).
+    external_llm_allow_sensitive: bool = False
+    # Model second opinion on prompt injection when an LLM is in use: off | grey | all (app/security/llm_guard.py)
+    injection_guard: str = "grey"
     embedding_provider: str = "auto"  # auto | sentence_transformers | hashing
     embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
     transcription_provider: str = "auto"  # auto | faster_whisper | disabled
@@ -74,6 +83,16 @@ class Settings(BaseSettings):
     otel_exporter_otlp_endpoint: str | None = None
 
     frontend_origin: str = "http://localhost:3000"
+
+    @model_validator(mode="after")
+    def _apply_preset(self) -> "Settings":
+        if self.external_llm_preset:
+            from app.ai.providers import PRESETS
+            preset = PRESETS.get(self.external_llm_preset.strip().lower())
+            if preset:
+                self.external_llm_base_url = self.external_llm_base_url or preset["base_url"]
+                self.external_llm_model = self.external_llm_model or preset["model"]
+        return self
 
     @property
     def is_sqlite(self) -> bool:

@@ -11,9 +11,13 @@
       -WithOllama use a local Ollama model for analysis if one is running (free, offline, data stays on
                   this laptop). Setup once: install Ollama from ollama.com, then run  ollama pull qwen2.5:3b
                   If no model is found, the demo falls back to the deterministic analyzer and says so.
+      -WithApi    use a hosted model (for example a free Google Gemini or Groq key) for the fictional demo
+                  data. Setup once: copy .env.example to backend\.env and set EXTERNAL_LLM_PRESET and
+                  EXTERNAL_LLM_API_KEY there. The key stays in that file (never committed). Combined with
+                  -WithOllama, the local model is tried first.
   Requires: Python 3.11-3.13 and Node.js 20+ on PATH.
 #>
-param([switch]$KeepData, [switch]$Rebuild, [switch]$WithOllama)
+param([switch]$KeepData, [switch]$Rebuild, [switch]$WithOllama, [switch]$WithApi)
 
 $ErrorActionPreference = "Stop"
 $Root     = $PSScriptRoot
@@ -103,6 +107,25 @@ if ($WithOllama) {
     }
 }
 
+if ($WithApi) {
+    Step "Checking backend\.env for a hosted model key"
+    $envFile = Join-Path $Backend ".env"
+    $hasKey = $false; $hasTarget = $false
+    if (Test-Path $envFile) {
+        $hasKey    = [bool](Select-String -Path $envFile -Pattern '^\s*EXTERNAL_LLM_API_KEY\s*=\s*\S+' -Quiet)
+        $hasTarget = [bool](Select-String -Path $envFile -Pattern '^\s*EXTERNAL_LLM_(PRESET|BASE_URL)\s*=\s*\S+' -Quiet)
+    }
+    if ($hasKey -and $hasTarget) {
+        if ($env:LLM_PROVIDER -ne "auto") { $env:LLM_PROVIDER = "external" }  # with -WithOllama: local model first
+        $env:ALLOW_EXTERNAL_LLM           = "true"
+        $env:EXTERNAL_LLM_ALLOW_SENSITIVE = "true"   # the seeded meetings are fictional; never use with real data
+        Write-Host "Hosted model enabled for the fictional demo data (key read from backend\.env, not shown)." -ForegroundColor Green
+    } else {
+        Write-Host "backend\.env has no EXTERNAL_LLM_API_KEY and EXTERNAL_LLM_PRESET, so the hosted model stays off." -ForegroundColor Yellow
+        Write-Host "To enable it: copy .env.example to backend\.env, set EXTERNAL_LLM_PRESET=gemini and your key, then re-run with -WithApi."
+    }
+}
+
 # ---------------------------------------------------------------- backend
 Step "Backend: Python virtual environment + dependencies"
 if (-not (Test-Path $VenvPy)) {
@@ -123,6 +146,10 @@ Start-Process -FilePath $VenvPy -WorkingDirectory $Backend `
     -ArgumentList @("-m", "uvicorn", "app.main:app", "--host", "127.0.0.1", "--port", "8000")
 if (-not (Wait-Url "$BackendUrl/api/health" 90)) { Fail "Backend did not start - check its window for the error." }
 Write-Host "Backend is up."
+try {
+    $health = Invoke-RestMethod -Uri "$BackendUrl/api/health" -TimeoutSec 5
+    Write-Host "Meeting analysis will use: $($health.llm.active_for_meetings)"
+} catch { }
 
 # ---------------------------------------------------------------- frontend
 Step "Frontend: installing packages"

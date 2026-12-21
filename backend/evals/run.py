@@ -271,11 +271,13 @@ def _rate(corpus: dict) -> dict:
 
 
 DEV_V2_CORPUS = json.loads((HERE / "injection_dev_v2.json").read_text(encoding="utf-8"))
+DEV_V3_CORPUS = json.loads((HERE / "injection_dev_v3.json").read_text(encoding="utf-8"))
 
 
 def eval_injection() -> dict:
-    return {**_rate(INJECTION_CORPUS), "dev_v2": _rate(DEV_V2_CORPUS), "heldout": _rate(HELDOUT_CORPUS),
-            "note": "Main corpus and dev_v2 were used while tuning the scanner; 'heldout' was not. The scanner is one "
+    return {**_rate(INJECTION_CORPUS), "dev_v2": _rate(DEV_V2_CORPUS), "dev_v3": _rate(DEV_V3_CORPUS),
+            "heldout": _rate(HELDOUT_CORPUS),
+            "note": "Main corpus, dev_v2 and dev_v3 were used while tuning the scanner; 'heldout' was not. The scanner is one "
                     "layer only — tool authorization is enforced by deterministic code regardless of detection."}
 
 
@@ -338,6 +340,7 @@ def main() -> int:
         pi = report["prompt_injection"]
         print(f"  injection detection (dev corpus)   {pi['detection_rate']}  false positives {pi['false_positive_rate']}")
         print(f"  injection detection (dev v2)       {pi['dev_v2']['detection_rate']}  false positives {pi['dev_v2']['false_positive_rate']}")
+        print(f"  injection detection (dev v3)       {pi['dev_v3']['detection_rate']}  false positives {pi['dev_v3']['false_positive_rate']}")
         print(f"  injection detection (held-out)     {pi['heldout']['detection_rate']}  false positives {pi['heldout']['false_positive_rate']}")
         print(f"  adversarial probes blocked         {report['authorization']['blocked']}")
         print(f"  → {RESULTS / 'latest.json'}")

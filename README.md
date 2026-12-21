@@ -8,10 +8,11 @@ English and Arabic (RTL). Runs free and offline. Hackathon prototype with fictio
 ▶ **Demo video `demo-final.mp4` (3:10) and highlights (0:46), captioned, with background music:** [watch here](https://claude.ai/artifact/FwN3vp9mfY6FkdBZGeb7zj): a live recording of the running app in demo mode.
 Submission materials: [`submission/`](submission/).
 
-> **Current demo mode, stated plainly:** analysis uses the **deterministic analyzer, with no LLM**. The Ollama path is
-> tested against a fake Ollama server (wiring, citation checks, fallback), but no real model has been run or evaluated.
-> To try a real local model: `start-demo.ps1 -WithOllama`. **HR, Jira and Slack are simulated adapters**, and every record they produce is
-> labelled `simulated`.
+> **Current demo mode, stated plainly:** by default, analysis uses the **deterministic analyzer, with no LLM**. The model
+> paths (local Ollama and any OpenAI-compatible hosted API) are tested against fake servers (wiring, citation checks,
+> fallback), but no real model has been run or evaluated here. To try a real model: `start-demo.ps1 -WithOllama`
+> (local, free) or `start-demo.ps1 -WithApi` (hosted, your own key, fictional demo data only). **HR, Jira and Slack are
+> simulated adapters**, and every record they produce is labelled `simulated`.
 
 ## Problem
 Decisions made in meetings get lost. Action items stay in notes, owners are unclear, earlier projects and decisions
@@ -76,15 +77,20 @@ Status per component (working / simulated / partial / unverified / not implement
 - Untrusted content (transcripts, documents, retrieved chunks, tool output) is delimited, scanned and never chooses tools.
 - Details: [`submission/SECURITY_OVERVIEW.md`](submission/SECURITY_OVERVIEW.md) · threat model: [`docs/security.md`](docs/security.md).
 
-## Results (as measured, 2026-12-19; tests and injection scanner updated 2026-12-20)
-- **85/85 backend tests pass** (including 15 adversarial security tests, 13 reliability tests, 21 injection-layer
-  tests and 6 LLM-path tests against a fake Ollama server). **2/2 Playwright e2e tests pass.**
+## Results (as measured, 2026-12-19; tests and injection scanner updated 2026-12-20 and 2026-12-21)
+- **194/194 backend tests pass** (including 15 adversarial security tests, 13 reliability tests, 99 injection tests,
+  20 LLM-path and provider tests against fake servers, and 17 Lebanese Arabic tests). **2/2 Playwright e2e tests
+  passed on 2026-12-19** (frontend unchanged since).
 - Evaluation on 5 fictional meetings, deterministic analyzer: decisions P/R 1.00/1.00 · action items 0.857/0.923 ·
   ideas 0.889/1.00 · risks 0.80/1.00 · citation validity 1.00 · conflicts 5/5 · timeline checks 5/5 ·
   **authorization probes blocked 9/9**.
-- Prompt-injection scanner (layered since 2026-12-20: normalisation of hidden text + weak-signal scoring):
-  10/10 and 24/24 on the two corpora it was tuned on, **2/8 on the held-out corpus** (was 0/8), 1/8 false positive.
-  Detection is still weak on unseen phrasing; the approval gate is the real control.
+- Prompt-injection scanner (layered: hidden-text normalisation, Arabic mark stripping and letter folding, weak-signal
+  scoring; v3 adds Lebanese Arabic, Arabizi, markdown exfiltration, fake tool calls and approval-field injection):
+  10/10, 24/24 and 24/24 (0/44 false positives) on the three corpora it was tuned on, **2/8 on the held-out corpus**
+  (unchanged by v3), 1/8 false positive. Detection is still weak on unseen phrasing, which is why a model second opinion
+  now reviews grey-zone segments when an LLM is in use (it can only add flags). The approval gate is the real control.
+- Lebanese-dialect meetings (deterministic analyzer): a fictional municipality meeting and an unseen marketing meeting
+  now yield all 7 item types with owners and dates such as «قبل ١٥ آذار» (the unseen one gave 3/7 before).
 
 Full table: [`submission/EVALUATION_RESULTS.md`](submission/EVALUATION_RESULTS.md).
 
@@ -105,6 +111,18 @@ LLM_PROVIDER=rule_based EMBEDDING_PROVIDER=hashing .venv/bin/uvicorn app.main:ap
 cd frontend && npm ci && npm run build && npm start                  # http://localhost:3000
 ```
 Optional: `docker-compose.yml` (PostgreSQL, unverified) and `.env.example` (no secrets).
+
+**Choosing the model (`LLM_PROVIDER` in `backend/.env`):**
+
+| Setting | What runs | Data policy |
+|---|---|---|
+| `rule_based` | deterministic analyzer, no model | nothing leaves the machine |
+| `ollama` | local model through Ollama (`ollama pull qwen2.5:3b`) | nothing leaves the machine |
+| `external` | any OpenAI-compatible API: `EXTERNAL_LLM_PRESET=gemini`, `groq`, `openrouter` or `openai`, plus `EXTERNAL_LLM_API_KEY` | meetings go out only if `ALLOW_EXTERNAL_LLM=true` **and** `EXTERNAL_LLM_ALLOW_SENSITIVE=true` (fictional demo data only) |
+| `auto` (default) | Ollama, then hosted (if allowed), then deterministic | as above |
+
+`python -m app.ai.check` prints what would be used (the key is never printed); `--call` sends one fictional
+two-line meeting to that model. Every failure falls back to the labelled deterministic analyzer.
 MCP server: `M2E_MCP_USER=layla@nahda.example python -m app.integrations.mcp_server`.
 
 ## Demo credentials (fictional, password `demo1234`)
@@ -113,17 +131,18 @@ MCP server: `M2E_MCP_USER=layla@nahda.example python -m app.integrations.mcp_ser
 Walkthrough: [`submission/DEMO_GUIDE.md`](submission/DEMO_GUIDE.md).
 
 ## Known limitations
-- The demo runs without an LLM by default. The Ollama path is covered by tests with a fake server, but a real model has
-  not been run or evaluated here.
+- The demo runs without an LLM by default. The Ollama and hosted-API paths are covered by tests with fake servers, but a
+  real model has not been run or evaluated here.
 - HR, Jira and Slack are simulated. The connected adapters have not been tested against real services. There is no OAuth.
 - Audio transcription needs the optional faster-whisper package. Live recording uploads 30-second chunks (no streaming STT).
-- The evaluation set is small and synthetic. The injection scanner catches only 2/8 unseen attacks.
+- The evaluation set is small and synthetic. The injection scanner catches only 2/8 unseen attacks; the model second
+  opinion is untested with a real model.
 - Docker Compose and PostgreSQL have not been verified. There is no public hosted demo (free hosts require account registration).
 
 ## Roadmap
 1. Run and evaluate the local LLM path (Ollama `qwen2.5`) against the same gold set.
 2. Verify the real Jira and Slack connectors with OAuth, in a sandbox workspace.
-3. Add a classifier (or the local LLM as a second judge) to the injection scanner and measure it on a fresh held-out set.
+3. Measure the model second opinion on injection with a real model, on a fresh held-out set.
 4. Expand the evaluation set (20–30 meetings, more Arabic and indirect commitments).
 5. Streaming transcription, calendar integration, SSO/MFA, and a hosted demo.
 

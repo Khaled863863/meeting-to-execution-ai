@@ -8,6 +8,15 @@ WEEKDAYS = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", 
 MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 AR_MONTHS = {"يناير": 1, "فبراير": 2, "مارس": 3, "أبريل": 4, "ابريل": 4, "مايو": 5, "يونيو": 6, "يوليو": 7,
              "أغسطس": 8, "اغسطس": 8, "سبتمبر": 9, "أكتوبر": 10, "اكتوبر": 10, "نوفمبر": 11, "ديسمبر": 12}
+# Levantine (Syriac) month names used in Lebanon, Syria, Jordan, Palestine and Iraq. Two-word names first.
+LEVANT_MONTHS = [("كانون الثاني", 1), ("كانون الأول", 12), ("كانون الاول", 12), ("تشرين الأول", 10),
+                 ("تشرين الاول", 10), ("تشرين الثاني", 11), ("تشرين التاني", 11), ("شباط", 2), ("آذار", 3),
+                 ("اذار", 3), ("نيسان", 4), ("أيار", 5), ("ايار", 5), ("حزيران", 6), ("تموز", 7), ("أيلول", 9),
+                 ("ايلول", 9), ("آب", 8)]
+AR_WEEKDAYS = {"اثنين": 0, "إثنين": 0, "تنين": 0, "ثلاثاء": 1, "تلاتا": 1, "أربعاء": 2, "اربعاء": 2, "أربعا": 2,
+               "اربعا": 2, "خميس": 3, "جمعة": 4, "جمعه": 4, "سبت": 5, "أحد": 6, "احد": 6}
+_NEXT_AR = re.compile(r"(الجاي|الجاية|الجايي|القادم|المقبل|القادمة|المقبلة)")
+_AR_MARKS = re.compile(r"[\u064b-\u065f\u0670\u0640]")
 NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "six": 6, "أسبوع": 1, "أسبوعين": 2, "شهر": 1, "شهرين": 2}
 
 
@@ -78,7 +87,42 @@ def parse_due(hint: str | None, ref: date) -> date | None:
         return _end_of_month(_end_of_month(ref) + timedelta(days=1))
     if "next sprint" in h:
         return ref + timedelta(days=14)
-    # Arabic
+    # Arabic (marks stripped, Arabic-Indic digits work with int())
+    hint = _AR_MARKS.sub("", hint)
+    if "بعد بكرا" in hint or "بعد بكرة" in hint:
+        return ref + timedelta(days=2)
+    if re.search(r"بكرا|بكرة|غدا|غداً", hint):
+        return ref + timedelta(days=1)
+    for name, wd in AR_WEEKDAYS.items():
+        if re.search(rf"(^|\s|ال){name}(\s|$)", hint):
+            delta = (wd - ref.weekday()) % 7 or 7
+            if _NEXT_AR.search(hint) and delta < 3:
+                delta += 7
+            return ref + timedelta(days=delta)
+    for name, mon in LEVANT_MONTHS + list(AR_MONTHS.items()):
+        if name in hint:
+            y = ref.year + (1 if mon < ref.month else 0)
+            dm = re.search(r"(\d{1,2})\s*" + name, hint)
+            if dm:
+                try:
+                    return date(y, mon, int(dm.group(1)))
+                except ValueError:
+                    return None
+            if re.search(r"(آخر|اخر|نهاية)", hint):
+                return _end_of_month(date(y, mon, 1))
+            if re.search(r"(نص|نصف)", hint):
+                return date(y, mon, 15)
+            if re.search(r"(أول|اول)", hint):
+                return date(y, mon, 1)
+            return date(y, mon, 1) + timedelta(days=14)
+    if re.search(r"(أسبوع|اسبوع)", hint) and _NEXT_AR.search(hint):
+        return ref + timedelta(days=7)
+    if re.search(r"(آخر|اخر|نهاية)\s+(ال)?(أسبوع|اسبوع)", hint):
+        return ref + timedelta(days=(4 - ref.weekday()) % 7 or 7)
+    if re.search(r"شهر", hint) and _NEXT_AR.search(hint):
+        return _end_of_month(_end_of_month(ref) + timedelta(days=1))
+    if re.search(r"(آخر|اخر|نهاية)\s+(ال)?شهر", hint):
+        return _end_of_month(ref)
     for name, mon in AR_MONTHS.items():
         if name in hint:
             y = ref.year + (1 if mon < ref.month else 0)

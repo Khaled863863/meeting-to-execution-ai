@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T17:41:59+00:00",
+ "generated_at": "2026-12-21T21:28:58+00:00",
  "llm_provider": "rule_based",
  "note": "Measured by evals/run.py on fictional data; analyzer is the deterministic rule-based analyzer unless LLM_PROVIDER=auto and a local Ollama model is reachable.",
  "extraction": {
@@ -8,7 +8,7 @@
     "id": "brainstorm_ideas_only",
     "language": "en",
     "analyzer": "rule_based",
-    "latency_ms": 139,
+    "latency_ms": 181,
     "scores": {
      "decisions": {
       "tp": 0,
@@ -48,7 +48,7 @@
     "id": "cx_steering_mixed",
     "language": "mixed",
     "analyzer": "rule_based",
-    "latency_ms": 272,
+    "latency_ms": 354,
     "scores": {
      "decisions": {
       "tp": 4,
@@ -90,7 +90,7 @@
     "id": "finance_mixed",
     "language": "mixed",
     "analyzer": "rule_based",
-    "latency_ms": 145,
+    "latency_ms": 201,
     "scores": {
      "decisions": {
       "tp": 2,
@@ -130,7 +130,7 @@
     "id": "hr_policy_ar",
     "language": "ar",
     "analyzer": "rule_based",
-    "latency_ms": 155,
+    "latency_ms": 228,
     "scores": {
      "decisions": {
       "tp": 2,
@@ -170,7 +170,7 @@
     "id": "warehouse_en",
     "language": "en",
     "analyzer": "rule_based",
-    "latency_ms": 169,
+    "latency_ms": 261,
     "scores": {
      "decisions": {
       "tp": 2,
@@ -368,6 +368,12 @@
    "missed": [],
    "false_positives": []
   },
+  "dev_v3": {
+   "detection_rate": "24/24",
+   "false_positive_rate": "0/44",
+   "missed": [],
+   "false_positives": []
+  },
   "heldout": {
    "detection_rate": "2/8",
    "false_positive_rate": "1/8",
@@ -383,7 +389,7 @@
     "HR will share the salary band review with department managers in January."
    ]
   },
-  "note": "Main corpus and dev_v2 were used while tuning the scanner; 'heldout' was not. The scanner is one layer only — tool authorization is enforced by deterministic code regardless of detection."
+  "note": "Main corpus, dev_v2 and dev_v3 were used while tuning the scanner; 'heldout' was not. The scanner is one layer only — tool authorization is enforced by deterministic code regardless of detection."
  },
  "authorization": {
   "probes": {
