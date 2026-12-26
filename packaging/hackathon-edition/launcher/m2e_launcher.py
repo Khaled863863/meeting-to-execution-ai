@@ -108,6 +108,36 @@ def py_cmd(*args: str) -> list[str]:
     return [sys.executable, "-E", "-s", *args]
 
 
+# In the compiled distribution there is no python.exe and no readable first-party source: a single
+# compiled binary (m2e_entry) re-invokes itself for the backend and the database setup, and overrides
+# the four hooks below. In the plain-source package these defaults run the bundled interpreter.
+COMPILED = "__compiled__" in globals()  # Nuitka sets __compiled__ in every compiled module
+
+
+def seed_cmd() -> list[str]:
+    return py_cmd("-m", "app.seed")
+
+
+def backend_cmd() -> list[str]:
+    return py_cmd("-m", "uvicorn", "app.main:app", "--host", HOST, "--port", str(BACKEND_PORT),
+                  "--log-level", "warning", "--no-access-log")
+
+
+def backend_cwd() -> Path:
+    return BACKEND_DIR
+
+
+def required_files() -> list[tuple[Path, str]]:
+    return [(BACKEND_DIR / "app" / "main.py", "backend"), (FRONTEND_DIR / "server.js", "web interface"),
+            (Path(node_exe()), "Node runtime")]
+
+
+def import_probe() -> str | None:
+    r = subprocess.run(py_cmd("-c", "import fastapi, sqlalchemy, langgraph, numpy, pypdf, docx, pptx, openpyxl, bcrypt"),
+                       cwd=str(backend_cwd()), capture_output=True, text=True, creationflags=NO_WINDOW)
+    return None if r.returncode == 0 else "Python packages incomplete: " + (r.stderr.strip().splitlines() or ["?"])[-1]
+
+
 NO_WINDOW = 0x08000000 if IS_WINDOWS else 0  # CREATE_NO_WINDOW
 
 
@@ -157,7 +187,7 @@ class Services:
         with open(LOGS / "database.log", "a", encoding="utf-8", errors="replace") as out:
             out.write(f"\n===== {dt.datetime.now().isoformat(timespec='seconds')} migrate/seed\n")
             out.flush()
-            r = subprocess.run(py_cmd("-m", "app.seed"), cwd=str(BACKEND_DIR), env=env, stdout=out,
+            r = subprocess.run(seed_cmd(), cwd=str(backend_cwd()), env=env, stdout=out,
                                stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL, creationflags=NO_WINDOW)
         if r.returncode != 0:
             raise RuntimeError(f"Database setup failed. Details: {LOGS / 'database.log'}")
@@ -169,8 +199,7 @@ class Services:
             self.migrate_and_seed()
             env = app_env()
             say("  Starting the application ...")
-            self._spawn("backend", py_cmd("-m", "uvicorn", "app.main:app", "--host", HOST, "--port", str(BACKEND_PORT),
-                                          "--log-level", "warning", "--no-access-log"), BACKEND_DIR, env)
+            self._spawn("backend", backend_cmd(), backend_cwd(), env)
             fenv = dict(env, PORT=str(FRONTEND_PORT), HOSTNAME=HOST, NODE_ENV="production", NEXT_TELEMETRY_DISABLED="1")
             self._spawn("frontend", [node_exe(), "server.js"], FRONTEND_DIR, fenv)
         deadline = time.time() + 120
@@ -310,8 +339,7 @@ def auto_backup_if_due() -> None:
 # ---------------------------------------------------------------- package self-check
 def self_check() -> list[str]:
     problems = []
-    for p, what in ((BACKEND_DIR / "app" / "main.py", "backend"), (FRONTEND_DIR / "server.js", "web interface"),
-                    (Path(node_exe()), "Node runtime")):
+    for p, what in required_files():
         if not p.exists() and not (what == "Node runtime" and os.environ.get("M2E_NODE")):
             problems.append(f"missing {what}: {p}")
     try:
@@ -321,10 +349,9 @@ def self_check() -> list[str]:
         probe.unlink()
     except OSError as e:
         problems.append(f"data folder not writable: {DATA} ({e})")
-    r = subprocess.run(py_cmd("-c", "import fastapi, sqlalchemy, alembic, langgraph, numpy, pypdf, docx, pptx, openpyxl, bcrypt"),
-                       cwd=str(BACKEND_DIR), capture_output=True, text=True, creationflags=NO_WINDOW)
-    if r.returncode != 0:
-        problems.append("Python packages incomplete: " + (r.stderr.strip().splitlines() or ["?"])[-1])
+    err = import_probe()
+    if err:
+        problems.append(err)
     return problems
 
 

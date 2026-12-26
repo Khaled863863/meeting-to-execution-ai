@@ -1,0 +1,19 @@
+# Shared Nuitka arguments for the compiled M2E engine (used by BUILD-WINDOWS.bat and build-engine.sh).
+# One line per argument. Lines starting with # are ignored. The entry module and --output-* /
+# --include-data-files (which carry build-specific absolute paths) are added by the calling script.
+--standalone
+--assume-yes-for-downloads
+--include-package=app
+--include-package=uvicorn
+--include-package=sqlalchemy
+--include-package=langgraph
+--include-module=m2e_launcher
+--include-package-data=docx
+--include-package-data=pptx
+--nofollow-import-to=alembic
+--nofollow-import-to=pytest
+--python-flag=-O
+--company-name=M2E Hackathon Edition
+--product-name=M2E Hackathon Edition
+--file-description=M2E Hackathon Edition
+--product-version=1.0.0
