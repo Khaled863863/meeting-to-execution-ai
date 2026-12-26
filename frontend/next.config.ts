@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
     return [{ source: "/api/:path*", destination: `${backend}/api/:path*` }];
   },
   poweredByHeader: false,
+  // Packaged desktop edition (packaging/hackathon-edition): self-contained server bundle, run by a bundled node.exe.
+  ...(process.env.NEXT_OUTPUT === "standalone" ? { output: "standalone" as const } : {}),
 };
 
 export default nextConfig;

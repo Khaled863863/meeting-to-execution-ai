@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M2E Hackathon Edition: how to use</title>
+<style>
+  :root { --ink:#0f172a; --muted:#475569; --line:#e2e8f0; --blue:#2563eb; --soft:#f1f5f9; --amber:#fef3c7; --green:#dcfce7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 16px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:#fff; }
+  main { max-width: 880px; margin: 0 auto; padding: 32px 24px 80px; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  h2 { font-size: 22px; margin: 44px 0 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+  h3 { font-size: 17px; margin: 24px 0 6px; }
+  p, li { color: var(--ink); }
+  .lead { color: var(--muted); font-size: 18px; margin-top: 0; }
+  nav { background: var(--soft); border-radius: 10px; padding: 14px 18px; margin: 22px 0; }
+  nav a { color: var(--blue); text-decoration: none; margin-right: 14px; white-space: nowrap; line-height: 2; }
+  .steps { counter-reset: s; list-style: none; padding: 0; }
+  .steps > li { counter-increment: s; position: relative; padding: 2px 0 10px 46px; }
+  .steps > li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--blue); color: #fff; font-weight: 600; display: grid; place-items: center; font-size: 15px; }
+  .note { background: var(--amber); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  .ok { background: var(--green); border-radius: 8px; padding: 10px 14px; margin: 12px 0; }
+  code, kbd { font-family: Consolas, "Cascadia Mono", monospace; background: var(--soft); padding: 1px 6px; border-radius: 4px; font-size: 14px; }
+  kbd { border: 1px solid #cbd5e1; border-bottom-width: 2px; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0; font-size: 15px; }
+  th, td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: left; vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; }
+  figure { margin: 14px 0 22px; }
+  figure img { width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+  figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 8px; overflow-x: auto; font-size: 13.5px; line-height: 1.45; }
+  footer { color: var(--muted); font-size: 14px; margin-top: 50px; }
+</style>
+</head>
+<body>
+<main>
+<h1>M2E Hackathon Edition</h1>
+<p class="lead">Turn meeting notes into a summary, decisions, ideas, action items, a project plan and assigned tasks. Managers approve before anything is published, and follow-ups are tracked afterwards. Everything runs on your own computer.</p>
+
+<nav>
+  <a href="#start">Start</a><a href="#accounts">Sign-in accounts</a><a href="#tour">Walkthrough</a>
+  <a href="#data">Your data, backup and restore</a><a href="#honest">What is simulated</a>
+  <a href="#requirements">Requirements</a><a href="#trouble">Troubleshooting</a><a href="#privacy">Privacy</a>
+</nav>
+
+<h2 id="start">1. Start the app</h2>
+<ol class="steps">
+  <li><b>Extract the zip.</b> Right-click <code>M2E-Hackathon-Edition.zip</code>, choose <b>Extract All…</b>, then <b>Extract</b>.
+    Do not run it from inside the zip window: Windows only shows a preview there.</li>
+  <li><b>Open the extracted folder and double-click <code>START-M2E.exe</code>.</b><br>
+    <div class="note">The first time, Windows may show <i>"Windows protected your PC"</i>, because the launcher is a new, unsigned program.
+    Click <b>More info</b>, then <b>Run anyway</b>. If your organisation blocks that, double-click <code>START-M2E.bat</code> instead. It does exactly the same thing.</div></li>
+  <li><b>A small black window opens. This window is the app's control panel.</b> The first start takes a little longer while the
+    local database is prepared. Your browser then opens the sign-in page at <code>http://127.0.0.1:47611</code>.</li>
+  <li><b>Sign in</b> with one of the sample accounts below. The password is <code>demo1234</code>.</li>
+  <li><b>When you are done,</b> type <kbd>Q</kbd> and press <kbd>Enter</kbd> in the black window, or just close it. Your data is kept.</li>
+</ol>
+<p>The control window menu:</p>
+<pre>  [O] Open the app in the browser     [B] Back up my data now
+  [R] Restore a backup                [F] Open my data folder
+  [L] Show sign-in accounts           [Q] Quit (stops the app)</pre>
+<p>Type the letter and press <kbd>Enter</kbd>. If you start M2E while it is already running, it just opens the browser again.</p>
+
+<figure><img src="{{img:01-login}}" alt="Sign-in page"><figcaption>The sign-in page.</figcaption></figure>
+
+<h2 id="accounts">2. Sign-in accounts (sample company, all fictional)</h2>
+<p>The app comes with a fictional company, <b>Nahda Logistics</b>, with departments, employees, past meetings and projects, so you can try every feature straight away.
+Each account sees and may do different things. The server enforces this, not the screen.</p>
+<table>
+  <tr><th>Email (password <code>demo1234</code>)</th><th>Role</th><th>Use it to</th></tr>
+  <tr><td><code>organizer@nahda.example</code></td><td>Meeting organizer</td><td>create meetings, paste notes, upload documents, run the analysis, edit draft tasks</td></tr>
+  <tr><td><code>layla@nahda.example</code></td><td>Operations manager</td><td>approve projects and task publication, change assignments, request reassignments</td></tr>
+  <tr><td><code>yousef@nahda.example</code></td><td>Technology manager</td><td>approve requests for Technology tasks</td></tr>
+  <tr><td><code>sara@nahda.example</code>, <code>omar@…</code>, <code>hiba@…</code></td><td>Employees</td><td>see <i>My tasks</i>, update progress and status, ask the knowledge base</td></tr>
+  <tr><td><code>admin@nahda.example</code></td><td>Administrator</td><td>users and roles, automation policies, audit log, security events</td></tr>
+  <tr><td><code>viewer@nahda.example</code></td><td>Viewer</td><td>read-only</td></tr>
+</table>
+<p>Tip: to act as two people at once, open a second browser, or a private window, and sign in there as another account.</p>
+
+<h2 id="tour">3. Walkthrough: from notes to tracked tasks</h2>
+<h3>a. Create a meeting and add your notes</h3>
+<ol>
+  <li>Sign in as the <b>organizer</b> and open <b>Meetings → New meeting</b>. Give it a title and a department, then <b>Create meeting</b>.</li>
+  <li>Choose <b>Paste transcript</b> and paste your notes. Use one line per speaker, for example
+    <code>Layla Mansour (Operations): We decided to replace the gateways before the end of the month.</code> or simply <code>Sara: I will draft the template by Thursday.</code>
+    Timestamps such as <code>[00:01:20]</code> are optional. WebVTT and SRT subtitles work too. Click <b>Save transcript</b>.</li>
+  <li>Optional: choose <b>Upload file</b> to add documents (TXT, MD, PDF, DOCX, PPTX, CSV, XLSX). Their content is used as background and for answering questions.
+    Files are checked: executables and macros are refused.</li>
+  <li>Click <b>Process</b>. In a few seconds you get the executive summary, decisions, ideas, action items and commitments, open questions and risks.
+    Each item cites the line it came from.</li>
+</ol>
+<figure><img src="{{img:02-analysis}}" alt="Meeting analysis"><figcaption>Notes the analyzer had never seen, turned into decisions, ideas, commitments with owners and due dates, and open questions.</figcaption></figure>
+
+<h3>b. Review the results</h3>
+<p>For each item you can <b>Accept</b>, <b>Edit</b> (pencil), <b>Reject</b> (×) or <b>Reset</b> it. The analysis is a starting point. People decide what is true.</p>
+
+<h3>c. Project and tasks</h3>
+<p>If the meeting contains decisions or commitments, a <b>draft project</b> with tasks is generated. It includes an owner suggestion for each task, with the reason, due dates and dependencies.
+Click <b>Open project</b>. Views: <b>Board</b>, <b>Tasks</b> (table), <b>Timeline</b>, <b>Overview</b>, <b>Reports &amp; follow-ups</b>.
+Click a task to open it. While it is a draft you can edit its <b>title</b>, <b>priority</b> and <b>due date</b>.</p>
+<figure><img src="{{img:03-project}}" alt="Draft project board"><figcaption>The generated draft project. Tasks cannot start until a manager approves them.</figcaption></figure>
+
+<h3>d. Approval (as a manager)</h3>
+<ol>
+  <li>Sign in as <b>layla@nahda.example</b> and open <b>Approvals</b>.</li>
+  <li>Open <i>approve project</i> and click <b>Approve</b>.</li>
+  <li>Open <i>publish tasks</i>. You can change the <b>assignee</b> of any task here. Every change creates a fresh request, so you always approve exactly what you see.
+    Click <b>Approve</b>.</li>
+  <li>Publishing creates the tasks in the <b>simulated</b> Jira and sends <b>simulated</b> Slack notifications to the assignees. See <b>Integrations</b>.</li>
+</ol>
+<figure><img src="{{img:04-integrations}}" alt="Simulated integrations"><figcaption>Integrations page: every record is labelled <i>simulated</i>. Nothing is sent outside your computer.</figcaption></figure>
+
+<h3>e. Daily work and follow-up</h3>
+<ul>
+  <li><b>My tasks</b> (any employee): change the status (not started, in progress, blocked, completed), progress and blocker note, then <b>Save</b>. The status is synced to the simulated Jira issue.</li>
+  <li><b>Change a deadline or reassign an approved task</b>: open the task in its project and use <i>Request a deadline change</i> or <i>Request a reassignment</i>.
+    The request goes to the manager of the task's department.</li>
+  <li><b>Reports &amp; follow-ups</b> (project page): scheduled reminders and check-ins, plus <b>Generate report</b> for a progress report built from the task records.</li>
+  <li><b>Dashboard</b> and <b>Notifications</b>: overdue items, blockers, pending approvals and reminders.</li>
+</ul>
+<figure><img src="{{img:05-followups}}" alt="Follow-ups"><figcaption>Scheduled follow-ups and generated progress reports.</figcaption></figure>
+
+<h3>f. Search and knowledge</h3>
+<ul>
+  <li><b>Meetings</b>: the search box finds previous meetings by title. To search inside meeting content, use <b>Knowledge → Search</b>.</li>
+  <li><b>Knowledge → Ask</b>: ask a question such as <i>"What did we decide about the sensor gateways?"</i>. The answer is assembled from your meetings, decisions, projects and documents, with numbered sources. You only see sources you are allowed to see.
+    <b>Knowledge → Search</b> and <b>Documents</b> let you browse.</li>
+  <li><b>العربية</b> (top bar) switches the whole interface to Arabic, right-to-left. The analyzer handles notes in English and Arabic.</li>
+</ul>
+<figure><img src="{{img:06-knowledge}}" alt="Knowledge answer with sources"><figcaption>Answers cite their sources: the meeting, the uploaded document and the task.</figcaption></figure>
+
+<h2 id="data">4. Your data, backup and restore</h2>
+<ul>
+  <li>Everything you create is stored on this computer, in <code>%LOCALAPPDATA%\M2E-Hackathon-Edition</code>. In the control window, type <kbd>F</kbd> to open it.
+    The app folder itself holds no data, so you can move it, or replace it with a newer version, without losing anything.</li>
+  <li><b>Back up:</b> type <kbd>B</kbd>. A single <code>.zip</code> with the database and your uploaded files is saved in the <code>backups</code> folder. Copy it anywhere, such as a USB stick or OneDrive.
+    The app also keeps one <b>automatic backup per day</b>, and the last 7 are kept.</li>
+  <li><b>Restore:</b> type <kbd>R</kbd>, pick a backup from the list (or paste the path of one), and type <code>YES</code>. Your current data is saved as a safety backup first.
+    Damaged or foreign files are refused and nothing changes.</li>
+  <li><b>Start over with the sample data:</b> quit the app, rename or delete the <code>data</code> folder inside the data folder, then start again.</li>
+  <li><b>Remove completely:</b> delete the extracted app folder and the data folder. Nothing is installed elsewhere and the registry is not touched.</li>
+</ul>
+
+<h2 id="honest">5. What is real and what is simulated</h2>
+<table>
+  <tr><th>Feature</th><th>In this edition</th></tr>
+  <tr><td>Meeting analysis</td><td><b>Real, deterministic analyzer, not AI.</b> It uses rules in English and Arabic to find decisions, ideas, commitments, owners, dates, questions and risks.
+    It works well on notes written as statements by speakers. It does not "understand" free-form prose the way an AI model would, so review the results. The app labels it <i>"deterministic analyzer (no LLM)"</i>.</td></tr>
+  <tr><td>Projects, tasks, assignment suggestions, approvals, permissions, follow-ups, reports, search, knowledge answers, backup/restore</td><td><b>Real</b>, working on your local data.</td></tr>
+  <tr><td>Jira, Slack and HR directory</td><td><b>Simulated</b> inside the app. Records are created locally and labelled <i>simulated</i>. No messages or issues leave your computer.</td></tr>
+  <tr><td>Recording or uploading audio</td><td>Audio can be stored, but <b>speech-to-text is not included</b> in this edition. Paste or upload a written transcript instead.</td></tr>
+  <tr><td>Accounts</td><td>Sample accounts of a fictional company, with a shared demo password. Use the app on your own computer only. It is not meant for real confidential data.</td></tr>
+</table>
+
+<h2 id="requirements">6. Requirements</h2>
+<ul>
+  <li>Windows 10 or 11, 64-bit (x64). Windows on ARM is not tested.</li>
+  <li>About 400 MB of free disk space (the zip is about 95 MB). 4 GB of RAM is enough.</li>
+  <li>A web browser: Microsoft Edge (built in), Chrome or Firefox.</li>
+  <li><b>No installation, no administrator rights, no internet connection, no Python, Node.js, Docker or accounts needed.</b> Everything is inside the folder.</li>
+  <li>Local ports <code>47610</code> and <code>47611</code> must be free. They are used only on <code>127.0.0.1</code> and are not reachable from the network.</li>
+</ul>
+
+<h2 id="trouble">7. Troubleshooting</h2>
+<table>
+  <tr><th>Problem</th><th>What to do</th></tr>
+  <tr><td>"The app files were not found next to START-M2E.exe"</td><td>You started it from inside the zip. Extract the whole zip first, as in step 1.</td></tr>
+  <tr><td>"Windows protected your PC"</td><td>Click <b>More info → Run anyway</b>, or use <code>START-M2E.bat</code>.</td></tr>
+  <tr><td>"Another program is using port 47610 or 47611"</td><td>Close the other program, or restart the computer, then start M2E again.</td></tr>
+  <tr><td>Browser did not open</td><td>Type <kbd>O</kbd> in the control window, or open <code>http://127.0.0.1:47611</code> yourself.</td></tr>
+  <tr><td>Antivirus removed a file</td><td>Restore it from quarantine, or extract the zip again. The package contains the official Python and Node.js programs.</td></tr>
+  <tr><td>Something else</td><td>Logs are in the <code>logs</code> folder inside the data folder (<kbd>F</kbd>). They contain no passwords.</td></tr>
+</table>
+
+<h2 id="privacy">8. Privacy and licences</h2>
+<p>The app makes <b>no internet connections</b>: no telemetry, no tracking, no update checks, no licence checks, no expiry date and no remote shutdown. It listens only on <code>127.0.0.1</code>, so other computers cannot reach it.</p>
+<p>It bundles open-source software under its own licences: Python (PSF licence), Node.js (MIT), Next.js and React (MIT), FastAPI, SQLAlchemy, LangGraph and others.
+The full list and licence texts are in the <code>LICENSES</code> folder.</p>
+
+<footer>M2E Hackathon Edition 1.0.0. All people, companies and data in the sample workspace are fictional.</footer>
+</main>
+</body>
+</html>

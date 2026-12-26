@@ -302,11 +302,15 @@ function TaskDialog({ task, all, deps, onClose, reload }: { task: any; all: any[
   const [blocker, setBlocker] = useState<string>(task.blocker_note ?? "");
   const [due, setDue] = useState<string>(task.due_date ?? "");
   const [reason, setReason] = useState("");
+  const [title, setTitle] = useState<string>(task.title);
+  const [priority, setPriority] = useState<string>(task.priority ?? "medium");
+  const [assignee, setAssignee] = useState("");
   const [depOn, setDepOn] = useState("");
   const [msg, setMsg] = useState<{ tone: "green" | "red" | "blue"; text: string } | null>(null);
   const mine = task.assignee_id && task.assignee_id === me?.employee_id;
   const canProgress = task.approval_status === "approved" && (can("tasks.update") || (can("tasks.update_own") && mine));
   const isDraft = task.approval_status !== "approved";
+  const team = useData<any>(!isDraft && can("tasks.update") && can("team.read") ? "/team" : null);
   const myDeps = deps.filter((d) => d.task_id === task.id);
   const byId = useMemo(() => Object.fromEntries(all.map((x) => [x.id, x])), [all]);
   const run = async (fn: () => Promise<string>) => {
@@ -365,10 +369,24 @@ function TaskDialog({ task, all, deps, onClose, reload }: { task: any; all: any[
                 return r.jira_sync.synced ? t("Saved. Jira issue {key} status synchronized ({mode}).", { key: r.jira_sync.key, mode: r.jira_sync.simulated ? t("simulated") : t("live") }) : t("Saved. Jira sync not performed: {reason}", { reason: r.jira_sync.reason }); })}>{t("Save progress")}</Button>
             </Card>
           )}
-          {isDraft && can("projects.manage") && (
+          {isDraft && can("projects.propose") && (
             <Card className="p-3">
               <p className="mb-2 text-xs font-medium">{t("Edit draft (supersedes the pending publish approval)")}</p>
-              <div className="flex gap-2"><Input type="date" value={due} onChange={(e) => setDue(e.target.value)} /><Button size="sm" variant="outline" onClick={() => run(async () => { await api.patch(`/tasks/${task.id}`, { due_date: due }); return t("Draft updated; a new approval request was created."); })}>{t("Save date")}</Button></div>
+              <div className="grid gap-2 md:grid-cols-[2fr_1fr_1fr_auto]">
+                <Input aria-label={t("Title")} data-testid="edit-title" value={title} onChange={(e) => setTitle(e.target.value)} />
+                <Select aria-label={t("Priority")} data-testid="edit-priority" value={priority} onChange={(e) => setPriority(e.target.value)}>{["low", "medium", "high"].map((x) => <option key={x} value={x}>{t(x)}</option>)}</Select>
+                <Input type="date" aria-label={t("Due date")} value={due} onChange={(e) => setDue(e.target.value)} />
+                <Button size="sm" variant="outline" data-testid="save-draft" disabled={title.trim().length < 3} onClick={() => run(async () => {
+                  const body: Record<string, string> = {};
+                  if (title.trim() !== task.title) body.title = title.trim();
+                  if (priority !== task.priority) body.priority = priority;
+                  if (due && due !== task.due_date) body.due_date = due;
+                  if (!Object.keys(body).length) return t("Nothing changed.");
+                  await api.patch(`/tasks/${task.id}`, body);
+                  return t("Draft updated; a new approval request was created.");
+                })}>{t("Save")}</Button>
+              </div>
+              <p className="mt-1 text-[11px] text-muted-foreground">{t("To change who does a draft task, edit the assignee in its publish approval (Approvals page).")}</p>
             </Card>
           )}
           {!isDraft && (can("tasks.update") || mine) && (
@@ -378,6 +396,19 @@ function TaskDialog({ task, all, deps, onClose, reload }: { task: any; all: any[
                 <Input type="date" value={due} onChange={(e) => setDue(e.target.value)} />
                 <Input placeholder={t("Reason")} value={reason} onChange={(e) => setReason(e.target.value)} />
                 <Button size="sm" variant="outline" disabled={!due || due === task.due_date} onClick={() => run(async () => { await api.post(`/tasks/${task.id}/change-request`, { due_date: due, reason }); return t("Change request submitted for approval."); })}>{t("Request")}</Button>
+              </div>
+            </Card>
+          )}
+          {!isDraft && can("tasks.update") && team.data && (
+            <Card className="p-3">
+              <p className="mb-2 text-xs font-medium">{t("Request a reassignment (requires approval)")}</p>
+              <div className="grid gap-2 md:grid-cols-[1fr_2fr_auto]">
+                <Select aria-label={t("Assignee")} data-testid="reassign-select" value={assignee} onChange={(e) => setAssignee(e.target.value)}>
+                  <option value="">{t("Choose a person…")}</option>
+                  {(team.data.employees ?? []).filter((e: any) => e.id !== task.assignee_id).map((e: any) => <option key={e.id} value={e.id}>{e.full_name} — {e.job_title}</option>)}
+                </Select>
+                <Input placeholder={t("Reason")} value={reason} onChange={(e) => setReason(e.target.value)} />
+                <Button size="sm" variant="outline" data-testid="reassign-request" disabled={!assignee} onClick={() => run(async () => { await api.post(`/tasks/${task.id}/change-request`, { assignee_employee_id: Number(assignee), reason }); setAssignee(""); return t("Change request submitted for approval."); })}>{t("Request")}</Button>
               </div>
             </Card>
           )}

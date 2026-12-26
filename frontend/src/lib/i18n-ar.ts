@@ -540,5 +540,10 @@ export const AR: Record<string, string> = {
  "weekly": "أسبوعي",
  "kickoff": "انطلاق",
  "progress": "تقدم",
- "weekly report": "تقرير أسبوعي"
+ "weekly report": "تقرير أسبوعي",
+ "Nothing changed.": "لم يتغير شيء.",
+ "Due date": "تاريخ الاستحقاق",
+ "To change who does a draft task, edit the assignee in its publish approval (Approvals page).": "لتغيير منفّذ مهمة مسودة، عدّل المكلَّف في طلب موافقة النشر (صفحة الموافقات).",
+ "Request a reassignment (requires approval)": "طلب إعادة إسناد (يتطلب موافقة)",
+ "Choose a person…": "اختر شخصًا…"
 };
