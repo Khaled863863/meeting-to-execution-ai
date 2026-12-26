@@ -8,6 +8,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.ai.llm import PROMPT_VERSION, ollama_status
+from app.api.common import hidden_project_ids
 from app.config import get_settings
 from app.db import get_db
 from app.followup.scheduler import process_org
@@ -54,7 +55,9 @@ def dashboard(ctx: Ctx = Depends(require("projects.read")), db: Session = Depend
     org = ctx.org_id
     meet_ids = accessible_ids(db, ctx)[0] or {-1}
     today = date.today()
-    tasks = db.scalars(select(Task).where(Task.org_id == org, Task.parent_task_id.is_(None))).all()
+    hidden = hidden_project_ids(db, ctx)
+    tasks = [t for t in db.scalars(select(Task).where(Task.org_id == org, Task.parent_task_id.is_(None))).all()
+             if t.project_id not in hidden]
     approved = [t for t in tasks if t.approval_status == "approved"]
     done = [t for t in approved if t.execution_status == "completed"]
     overdue = [t for t in approved if t.due_date and t.due_date < today and t.execution_status not in ("completed", "cancelled")]

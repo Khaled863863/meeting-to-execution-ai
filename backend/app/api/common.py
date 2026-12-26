@@ -6,17 +6,62 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import (
-    Approval, Department, EmployeeProfile, ExtractedItem, Meeting, MeetingParticipant, Project, Task,
+    Approval,
+    Department,
+    EmployeeProfile,
+    ExtractedItem,
+    Meeting,
+    MeetingParticipant,
+    Project,
+    Task,
 )
 from app.security.rbac import can_view_meeting
 
 
 def get_owned(db: Session, model, obj_id: int, ctx):
-    """Fetch by id within the caller's organization; other orgs' rows look exactly like missing rows."""
+    """Fetch by id within the caller's organization; other orgs' rows look exactly like missing rows.
+    Projects, tasks and approvals generated from a meeting the caller may not view (e.g. restricted) look missing too."""
     obj = db.get(model, obj_id)
     if obj is None or getattr(obj, "org_id", None) != ctx.org_id:
         raise HTTPException(status_code=404, detail="Not found")
+    if model in (Project, Task, Approval):
+        hp = hidden_project_ids(db, ctx)
+        if hp and (
+            (model is Project and obj.id in hp)
+            or (model is Task and obj.project_id in hp)
+            or (model is Approval and not approval_visible(obj, hp, hidden_task_ids(db, ctx, hp)))
+        ):
+            raise HTTPException(status_code=404, detail="Not found")
     return obj
+
+
+def hidden_project_ids(db: Session, ctx) -> set[int]:
+    """Projects whose source meeting the caller may not view. They inherit the meeting's confidentiality, so they
+    are left out of every listing and fetch (rule: no admin bypass for restricted meetings)."""
+    rows = db.execute(select(Project.id, Project.source_meeting_id).where(
+        Project.org_id == ctx.org_id, Project.source_meeting_id.is_not(None))).all()
+    if not rows:
+        return set()
+    from app.rag.retrieve import (
+        accessible_ids,  # local import: rag depends on models/rbac only
+    )
+    allowed = accessible_ids(db, ctx)[0]
+    return {pid for pid, mid in rows if mid not in allowed}
+
+
+def hidden_task_ids(db: Session, ctx, hidden_projects: set[int] | None = None) -> set[int]:
+    hp = hidden_project_ids(db, ctx) if hidden_projects is None else hidden_projects
+    if not hp:
+        return set()
+    return set(db.scalars(select(Task.id).where(Task.org_id == ctx.org_id, Task.project_id.in_(hp))).all())
+
+
+def approval_visible(a: Approval, hidden_projects: set[int], hidden_tasks: set[int]) -> bool:
+    if a.target_type == "project":
+        return a.target_id not in hidden_projects
+    if a.target_type == "task":
+        return a.target_id not in hidden_tasks
+    return True
 
 
 def participant_ids(db: Session, meeting_id: int) -> set[int]:

@@ -5,7 +5,13 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.common import get_owned, ser_approval
+from app.api.common import (
+    approval_visible,
+    get_owned,
+    hidden_project_ids,
+    hidden_task_ids,
+    ser_approval,
+)
 from app.db import get_db
 from app.execution import ExecutionConflict, decide, edit_publish_assignee, execute
 from app.integrations import gateway
@@ -39,8 +45,12 @@ def list_approvals(status: str | None = None, ctx: Ctx = Depends(require("approv
     if status:
         q = q.where(Approval.status == status)
     users = _users(db, ctx.org_id)
+    hp = hidden_project_ids(db, ctx)
+    ht = hidden_task_ids(db, ctx, hp)
     out = []
     for a in db.scalars(q.order_by(Approval.id.desc()).limit(200)).all():
+        if not approval_visible(a, hp, ht):
+            continue
         if a.status == "pending" and a.expires_at < utcnow():
             a.status = "expired"
         d = ser_approval(a, users)

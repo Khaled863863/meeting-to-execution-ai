@@ -7,7 +7,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.api.common import get_owned, lookup_maps, ser_approval, ser_project, ser_task
+from app.api.common import get_owned, hidden_project_ids, lookup_maps, ser_approval, ser_project, ser_task
 from app.approvals import create_approval
 from app.db import get_db
 from app.execution import _norm
@@ -53,8 +53,11 @@ def list_projects(status: str | None = None, ctx: Ctx = Depends(require("project
     if status:
         q = q.where(Project.status == status)
     depts, emps = lookup_maps(db, ctx.org_id)
+    hidden = hidden_project_ids(db, ctx)
     out = []
     for p in db.scalars(q.order_by(Project.id.desc())).all():
+        if p.id in hidden:
+            continue
         d = ser_project(p, depts, emps)
         d["metrics"] = project_metrics(db, p)
         out.append(d)
@@ -108,7 +111,8 @@ def list_tasks(mine: bool = False, ctx: Ctx = Depends(require("tasks.read")), db
     if mine or ctx.role_key == "employee":
         q = q.where(Task.assignee_id == (ctx.employee_id or -1))
     _, emps = lookup_maps(db, ctx.org_id)
-    return [ser_task(t, emps) for t in db.scalars(q.order_by(Task.due_date)).all()]
+    hidden = hidden_project_ids(db, ctx)
+    return [ser_task(t, emps) for t in db.scalars(q.order_by(Task.due_date)).all() if t.project_id not in hidden]
 
 
 def _sync_status_to_jira(db: Session, ctx: Ctx, t: Task) -> dict | None:

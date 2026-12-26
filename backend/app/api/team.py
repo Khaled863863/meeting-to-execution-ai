@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.common import hidden_project_ids
 from app.db import get_db
 from app.integrations import gateway
 from app.models import Task
@@ -29,8 +30,11 @@ def team(ctx: Ctx = Depends(require("team.read")), db: Session = Depends(get_db)
         raise HTTPException(status_code=503, detail=f"HR integration unavailable: {e}")
     tasks = db.scalars(select(Task).where(Task.org_id == ctx.org_id, Task.assignee_id.is_not(None),
                                           Task.parent_task_id.is_(None))).all()
+    hidden = hidden_project_ids(db, ctx)
     by_emp = defaultdict(list)
     for t in tasks:
+        if t.project_id in hidden:
+            continue
         by_emp[t.assignee_id].append({"id": t.id, "key": t.key, "title": t.title, "status": t.execution_status,
                                       "due_date": t.due_date.isoformat() if t.due_date else None, "project_id": t.project_id})
     out = []
