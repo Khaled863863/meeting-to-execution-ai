@@ -1,16 +1,26 @@
 from __future__ import annotations
 
+import re
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.api.common import hidden_project_ids, hidden_task_ids
 from app.config import get_settings
 from app.db import get_db
 from app.integrations import gateway
 from app.integrations.adapters import ADAPTERS, ToolUnavailable
 from app.integrations.tools import FORBIDDEN_EXAMPLES, REGISTRY
-from app.models import AuditLog, ExternalMapping, IntegrationConnection, SimJiraIssue, SimSlackMessage
+from app.models import (
+    AuditLog,
+    ExternalMapping,
+    IntegrationConnection,
+    Project,
+    SimJiraIssue,
+    SimSlackMessage,
+)
 from app.observability.audit import record_audit
 from app.observability.writer import flush
 from app.security.auth import Ctx, require
@@ -84,9 +94,21 @@ def set_mode(provider: str, body: ModeIn, ctx: Ctx = Depends(require("integratio
     return {"provider": provider, "mode": c.mode, "status": c.status}
 
 
+def _hidden_keys(db: Session, ctx: Ctx) -> tuple[set[int], set[int], re.Pattern | None]:
+    """Projects/tasks from meetings the caller may not see, and a matcher for their keys in simulated records."""
+    hp = hidden_project_ids(db, ctx)
+    ht = hidden_task_ids(db, ctx, hp)
+    keys = [p.key for p in db.scalars(select(Project).where(Project.id.in_(hp))).all()] if hp else []
+    rx = re.compile(r"\b(?:" + "|".join(re.escape(k) for k in keys) + r")\b") if keys else None
+    return hp, ht, rx
+
+
 @router.get("/jira/issues")
 def jira_issues(ctx: Ctx = Depends(require("projects.read")), db: Session = Depends(get_db)):
     rows = db.scalars(select(SimJiraIssue).where(SimJiraIssue.org_id == ctx.org_id).order_by(SimJiraIssue.id.desc()).limit(200)).all()
+    _, _, rx = _hidden_keys(db, ctx)
+    if rx:
+        rows = [i for i in rows if not rx.search(i.project_key) and not rx.search(i.summary)]
     return [{"key": i.key, "summary": i.summary, "status": i.status, "assignee": i.assignee, "labels": i.labels,
              "due_date": i.due_date.isoformat() if i.due_date else None, "origin": i.origin, "simulated": True,
              "created_at": i.created_at.isoformat()} for i in rows]
@@ -107,6 +129,9 @@ def jira_set_status(key: str, status: str = "In Progress", ctx: Ctx = Depends(re
 @router.get("/slack/messages")
 def slack_messages(ctx: Ctx = Depends(require("projects.read")), db: Session = Depends(get_db)):
     rows = db.scalars(select(SimSlackMessage).where(SimSlackMessage.org_id == ctx.org_id).order_by(SimSlackMessage.id.desc()).limit(200)).all()
+    _, _, rx = _hidden_keys(db, ctx)
+    if rx:
+        rows = [m for m in rows if not rx.search(m.text)]
     return [{"id": m.id, "channel": m.channel, "recipient": m.recipient, "author": m.author, "text": m.text, "kind": m.kind,
              "origin": m.origin, "simulated": True, "created_at": m.created_at.isoformat()} for m in rows]
 
@@ -114,6 +139,8 @@ def slack_messages(ctx: Ctx = Depends(require("projects.read")), db: Session = D
 @router.get("/mappings")
 def mappings(ctx: Ctx = Depends(require("projects.read")), db: Session = Depends(get_db)):
     rows = db.scalars(select(ExternalMapping).where(ExternalMapping.org_id == ctx.org_id).order_by(ExternalMapping.id.desc()).limit(200)).all()
+    hp, ht, _ = _hidden_keys(db, ctx)
+    rows = [m for m in rows if not ((m.local_type == "task" and m.local_id in ht) or (m.local_type == "project" and m.local_id in hp))]
     return [{"provider": m.provider, "local_type": m.local_type, "local_id": m.local_id, "external_id": m.external_id,
              "simulated": m.simulated, "created_at": m.created_at.isoformat()} for m in rows]
 

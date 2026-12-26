@@ -47,3 +47,25 @@ def test_restricted_meeting_project_visible_to_participants(client_for):
     board = client_for("board@nahda.example")
     assert any(p["id"] == proj["id"] for p in board.get("/api/projects").json())
     assert board.get(f"/api/projects/{proj['id']}").status_code == 200
+
+
+def test_simulated_integration_records_follow_confidentiality(client_for):
+    """Jira issues / Slack messages / mappings created for a restricted project are hidden from outsiders."""
+    from sqlalchemy import select
+
+    from app.db import SessionLocal
+    from app.models import Project, SimJiraIssue, SimSlackMessage
+    _restricted_project(client_for)
+    with SessionLocal() as db:
+        p = db.scalar(select(Project).where(Project.source_meeting_id == RESTRICTED_MEETING))
+        db.add(SimJiraIssue(org_id=p.org_id, key=f"{p.key}-1", project_key=p.key, summary=f"[{p.key}-1] secret Zahle task"))
+        db.add(SimSlackMessage(org_id=p.org_id, channel="#projects", text=f"Project {p.key} \"Zahle\" was approved"))
+        db.commit()
+    for email in ("sara@nahda.example", "admin@nahda.example", "yousef@nahda.example"):
+        c = client_for(email)
+        for path in ("/api/integrations/jira/issues", "/api/integrations/slack/messages"):
+            r = c.get(path)
+            if r.status_code == 200:
+                assert "Zahle" not in r.text, (email, path)
+    board = client_for("board@nahda.example")
+    assert "Zahle" in board.get("/api/integrations/jira/issues").text
