@@ -1,6 +1,6 @@
 # PROGRESS
 
-_Last updated: 2026-12-20 (session 2, branch `claude/day2-hardening`)_ — legend: [x] done + verified · [~] partial · [ ] pending
+_Last updated: 2026-12-26 (branch `claude/optimistic-fermi-c7iak2`)_ — legend: [x] done + verified · [~] partial · [ ] pending
 
 ## Status: demo complete — backend 58 pytest passing, frontend built, Playwright e2e 2 passed
 - [x] Backend (all spec modules): auth/CSRF/RBAC/org scoping, ingestion, analyzer (Ollama | deterministic), RAG + grounded Q&A,
@@ -12,6 +12,17 @@ _Last updated: 2026-12-20 (session 2, branch `claude/day2-hardening`)_ — legen
       approvals, tasks, knowledge, team, notifications, integrations, admin; EN/AR + RTL; `e2e/demo.spec.ts`
 - [x] MCP server `app/integrations/mcp_server.py` (stdio; identity from `M2E_MCP_USER`; same gateway) — smoke-tested with an MCP client
 - [x] `docker-compose.yml` + Dockerfiles (**unverified**: no Docker daemon), `.env.example`, README, `docs/`, `demo-data/`
+
+## 2026-12-26: Hackathon Edition (standalone Windows package)
+- [x] Baseline recorded: `main` at `a71661a` (backend 85/85); full git bundle of all refs kept outside the repo
+- [x] `packaging/hackathon-edition/`: builds `M2E-Hackathon-Edition.zip` (embedded CPython 3.12 + Node 22, `START-M2E.exe`,
+      data in `%LOCALAPPDATA%\M2E-Hackathon-Edition`, backup/restore, offline, rule-based analyzer). Build and test are local only; no CI
+- [~] Package tested **on Linux only** (same app files as the Windows zip, offline, repo hidden): 50/50. **Never run on Windows**
+      (Wine crashes in this container), so START-M2E.exe is unverified
+- [x] Security fix: projects/tasks/approvals and simulated Jira/Slack records from **restricted** meetings were visible to
+      non-participants; now hidden (`api/common.py`, `api/integrations.py`, `tests/test_confidential_projects.py`). Backend 88 passed
+- [x] Draft tasks editable by organizers (title/priority/date), reassignment request from the task dialog
+- [ ] Next: test the zip on a real Windows 10/11 machine (see `packaging/hackathon-edition/TEST-REPORT.md`)
 
 ## Hackathon submission (2026-12-19)
 - [x] `submission/`: overview, demo guide, architecture status, security, evaluation, 19 screenshots, thumbnail, email draft
