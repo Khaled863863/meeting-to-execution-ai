@@ -25,7 +25,7 @@ The full output of the last run is in `test/last-run-report.txt`.
 | Single instance | a second start just reuses the running app |
 | Missing AI provider | this edition runs the deterministic analyzer only. With no model and no network, all analysis and knowledge steps above worked. |
 
-Also run: backend `pytest` **85 passed**; frontend `tsc --noEmit` and `eslint` clean.
+Also run: backend `pytest` **87 passed** (includes the new confidentiality regression test); frontend `tsc --noEmit` and `eslint` clean.
 
 ## Windows package: what was checked without running it
 - `START-M2E.exe`: a PE32+ x86-64 console program built with mingw-w64. It imports only `KERNEL32.dll`, `msvcrt.dll` and `USER32.dll`. Source: `launcher/start_m2e.c`.

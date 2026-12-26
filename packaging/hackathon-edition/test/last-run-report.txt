@@ -2,7 +2,7 @@ PASS  source repository hidden (/home/user is empty)
 PASS  no internet access during the test
 PASS  package self-check
 PASS  first launch: no data yet
-PASS  first launch: app ready in 5s (database created + sample data)
+PASS  first launch: app ready in 4s (database created + sample data)
 PASS  first launch: sign-in page loads
 PASS  sign in as meeting organizer
 PASS  create a meeting
@@ -28,7 +28,7 @@ PASS  empty / too-short notes cannot be saved
 PASS  an executable disguised as a document is rejected
 PASS  a meeting with no content cannot be analyzed (no Process button)
 PASS  an employee cannot see the approvals area
-PASS  backup while running: M2E-backup-20261226-154310-manual.zip (68 KB)
+PASS  backup while running: M2E-backup-20261226-155018-manual.zip (68 KB)
 PASS  backup contains manifest, database (integrity ok) and uploaded files
 PASS  create a meeting after the backup
 PASS  restore refused while the app is running
@@ -36,16 +36,16 @@ PASS  starting a second time just reuses the running app
 PASS  stop: launcher closed backend and web interface
 PASS  reopen: app ready in 3s with existing data
 PASS  automatic daily backup made on reopen
-PASS  persisted: meeting "Cold-chain review 1798299746597" present
-PASS  persisted: meeting "After-backup meeting 1798299791496" present
+PASS  persisted: meeting "Cold-chain review 1798300176039" present
+PASS  persisted: meeting "After-backup meeting 1798300219709" present
 PASS  persisted: task status kept
 PASS  stop: launcher closed backend and web interface
-PASS  restore from backup (safety copy: M2E-backup-20261226-154324-before-restore.zip)
+PASS  restore from backup (safety copy: M2E-backup-20261226-155032-before-restore.zip)
 PASS  broken backup file refused, nothing changed
 PASS  backup with unsafe paths refused
 PASS  start after restore
-PASS  restored: meeting "Cold-chain review 1798299746597" present
-PASS  restored: meeting "After-backup meeting 1798299791496" absent
+PASS  restored: meeting "Cold-chain review 1798300176039" present
+PASS  restored: meeting "After-backup meeting 1798300219709" absent
 PASS  stop: launcher closed backend and web interface
 PASS  no background processes left after quitting
 ----
